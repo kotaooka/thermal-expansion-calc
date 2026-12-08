@@ -47,7 +47,7 @@ The standard reference temperature for dimensions is 20 °C (ISO 1, JIS B 0680).
 ### Inputs
 
 - Calculation: "Convert to 20 °C" or "Change with temperature"
-- Material: pick one from the list to fill in its CTE (22 materials; sources in the table below). You can also type the coefficient directly
+- Material: pick one from the list to fill in its CTE (34 materials; sources in the table below). You can also type the coefficient directly
 - Dimension and temperature: the measured value (or the original dimension) and the part temperature; for a dimension change, also the new temperature
 - Error estimate: coefficient uncertainty (±%) and temperature error (±°C)
 - Chart temperature range (default −20 to 80 °C)
@@ -96,10 +96,19 @@ Values come from manufacturers' catalogs, industry associations and similar sour
 | PA66 (Leona 1300S, as molded) | 80 | not stated | [Asahi Kasei](https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf) |
 | PC (Iupilon S-3000R, flow direction) | 65 | not stated | [Mitsubishi Engineering-Plastics](https://www.m-ep.co.jp/assets/document/product/pdf/en/emi-shielding1-properties.pdf) |
 | PEEK (VICTREX 450G, flow direction) | 45 | below 143 °C | [Victrex](https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g) |
+| ABS (Terluran GP-22) | 95 (the datasheet gives 80 to 110; midpoint) | not stated | [INEOS Styrolution](https://eshop.ineos-styrolution.com/Product/Terluran_TERLURAN-GP-22_SKU300600120827.html) |
+| PP homopolymer (TotalEnergies 3281, extrusion grade) | 100 | not stated | [TotalEnergies](https://polymers.totalenergies.com/sites/g/files/wompnd5016/files/site_collection_documents/Technical%20Datasheets/3281-US.pdf) |
+| PMMA (Parapet G) | 60 | not stated | [Kuraray](https://methacrylate.kuraray.com/content/dam/methacrylate/ja/documents/parapet_jp.pdf) property table 1 |
+| PA6 (UBE Nylon 1013B) | 80 | not stated | [UBE](https://ube.com/ube/en/assets/images-en/pdf/nylon/1013B.pdf) |
+| PBT (Toraycon 1401X06) | 94 | not stated | [Toray](https://www.plastics.toray/ja/technical/toraycon/tec_003.html) table 6 |
+| PPS (Torelina A900, flow direction) | 46 (transverse 49) | −40 to 90 °C | [Toray](https://www.plastics.toray/ja/technical/torelina/tec_015.html) Table 6.2 |
+| PA66-GF30 (Ultramid A3EG6), flow / transverse | 28 / 88 | 23 to 55 °C | [BASF](https://download.basf.com/p1/8a8082587fd4b608017fd6587a9757d9/en/ULTRAMID%253Csup%253E%25C2%25AE%253Csup%253E_A3EG6) |
+| PBT-GF30 (Duranex 3300), flow / transverse | 20 / 110 | 23 to 55 °C | [Daicel](https://hpps.daicel.com/global/sfc/servlet.shepherd/document/download/069RB00001ePikgYAC) table 1-1 (manufacturer in-house method) |
+| PPS-GF40 (Durafide 1140A6), flow / transverse | 10 / 50 | 23 to 55 °C | [Daicel](https://hpps.daicel.com/global/sfc/servlet.shepherd/document/download/069RB00001eMMK9YAO) table 1-1 (manufacturer in-house method) |
 
 For A6061-T6 we could not find a manufacturer's document that states both the unit and the temperature range. The UACJ value is read as ×10⁻⁶/°C. It agrees with a copy of a Kaiser Aluminum datasheet (23.6 ×10⁻⁶/K over 20 to 100 °C), but the Kaiser original has not been checked.
 
-Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, granite, ABS and PP are not in the list because their values could not be confirmed in official sources. Enter the value from your material's datasheet as a custom value.
+Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, granite, HDPE and PTFE are not in the list because their values could not be confirmed in official sources. Enter the value from your material's datasheet as a custom value.
 
 ## Notes on use
 
@@ -113,7 +122,7 @@ Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, g
 
 ## Verification
 
-`node tests/test.js` checks the following (122 tests pass).
+`node tests/test.js` checks the following (134 tests pass).
 
 - **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases × 2 calculations (conversion to 20 °C and dimension change), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
 - **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83% and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)

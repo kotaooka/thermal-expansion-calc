@@ -124,6 +124,8 @@ const SOURCE_ALPHA = {
   'gb-steel': 10.8, 'gb-carbide': 5.5, 'gb-cera': 9.3, a1100: 23.6, a5052: 23.8, a6061: 23.6,
   c1100: 17.7, c2600: 19.9, cusn6: 18.5, ti: 8.4, alumina: 7.2, quartz: 0.55,
   pom: 100, pa66: 80, pc: 65, peek: 45,
+  abs: 95, pp: 100, pmma: 60, pa6: 80, pbt: 94, pps: 46,
+  'pa66-gf30-md': 28, 'pa66-gf30-td': 88, 'pbt-gf30-md': 20, 'pbt-gf30-td': 110, 'pps-gf40-md': 10, 'pps-gf40-td': 50,
 };
 test('材料の係数が出典の値と一致する', () => {
   assert.deepStrictEqual(Object.keys(SOURCE_ALPHA).sort(), M.MATERIALS.map(m => m.id).sort());
