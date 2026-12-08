@@ -181,7 +181,7 @@
       if (T < Tlo || T > Thi) return;
       const cx = X(T), cy = Y(yv(T)), right = cx < W - 170;
       s += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--s2)"/>`;
-      s += `<text x="${right ? cx + 10 : cx - 10}" y="${cy + (yv(T) >= 0 ? 20 : -10)}" font-size="12" fill="var(--ink)" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
+      s += `<text x="${right ? cx + 10 : cx - 10}" y="${cy + (right ? 20 : -12)}" font-size="12" fill="var(--ink)" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
     };
     if (ch) {
       vline(x.T1, 'var(--ink2)', '2 3', '元の温度');

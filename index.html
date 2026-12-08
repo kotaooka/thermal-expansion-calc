@@ -128,13 +128,13 @@ footer a { color: inherit; }
 .kpi.main b { font-size: 1.7rem; color: var(--accent); }
 .kpi small { font-size: .78rem; color: var(--muted); margin-left: 3px; }
 @media (max-width: 760px) { .verdict { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .kpi.main { grid-column: 1 / -1; } .kpi b { font-size: 1.1rem; } .kpi.main b { font-size: 1.45rem; } }
-.mat { display: grid; grid-template-columns: minmax(0,1fr) 120px; gap: 10px 12px; }
 .src { font-size: .74rem; color: var(--muted); }
 .unit { font-size: .75rem; color: var(--muted); }
 select { font-family: var(--f-ui); font-weight: 400; }
 .msg.warn { background: var(--warn-weak); color: var(--warn); }
 .seg.full button { padding: 7px 8px; line-height: 1.35; }
-.mat { grid-template-columns: minmax(0,1fr) 110px; }
+.mat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 12px; }
+.mat .field:first-child { grid-column: 1 / -1; }
 .src a { color: inherit; }
 .field .why { font-size: .75rem; color: var(--ng); min-height: 0; }
 .range { gap: 6px; font-size: .8rem; color: var(--ink2); }
