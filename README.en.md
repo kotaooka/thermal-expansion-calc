@@ -49,11 +49,12 @@ The standard reference temperature for dimensions is 20 °C (ISO 1, JIS B 0680).
 - Material: pick one from the list to fill in its CTE (34 materials; sources in the table below). You can also type the coefficient directly
 - Dimension and temperature: the measured length, the part temperature and the target temperature (default 20 °C; the Set to 20 °C button brings it back)
 - Error estimate: coefficient uncertainty (±%) and temperature error (±°C)
-- Chart temperature range (default −20 to 80 °C)
+- Temperature range of use: the minimum and maximum temperatures (default −20 to 80 °C). The chart axis uses this range too
 
 ### Outputs
 
 - The size at the target temperature and the change from the measured length (at 20 °C, these are the size at 20 °C and the correction)
+- The sizes at the minimum and maximum temperatures, and the size difference over the range
 - Error range: the sum (worst case) and the root sum of squares (RSS) of the error from coefficient uncertainty and the error from temperature error
 - Chart of dimension change versus temperature: the change from the measured length, the error band, and lines at the part temperature and the target temperature
 - Breakdown: temperature difference, change, size at 20 °C, size at the target temperature, each error, and change per 1 °C
@@ -67,6 +68,7 @@ The coefficient of linear thermal expansion α is referenced to the size at 20 �
 | Calculation | Formula |
 |---|---|
 | Size at 20 °C | L₂₀ = L ÷ (1 + α × (T₁ − 20)) (L is the measured length, T₁ the part temperature) |
+| Size at the minimum Tₗ and maximum Tₕ temperatures | L₂₀ × (1 + α × (T − 20)); size difference over the range = L₂₀ × α × (Tₕ − Tₗ) |
 | Size at the target temperature T₂ | L₂ = L₂₀ × (1 + α × (T₂ − 20)); L₂ = L₂₀ when T₂ = 20 °C |
 | Change | L₂ − L = L₂₀ × α × (T₂ − T₁); the correction to 20 °C when T₂ = 20 °C |
 | Error from coefficient uncertainty | \|change\| × p ÷ 100 (p is ±%) |
@@ -121,9 +123,9 @@ Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, g
 
 ## Verification
 
-`node tests/test.js` checks the following (138 tests pass).
+`node tests/test.js` checks the following (168 tests pass).
 
-- **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases (conversion to the target temperature, and conversion to 20 °C with the target temperature set to 20 °C), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
+- **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases (conversion to the target temperature, conversion to 20 °C with the target temperature set to 20 °C, and the sizes at the minimum and maximum temperatures and their difference), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
 - **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83% and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)
 - **Properties**: the change is 0 when the part temperature and the target temperature are equal, converting and converting back returns the original value, the error from temperature error does not depend on the target temperature, and the chart line and band match the computed change and error range
 - **Invalid input**: empty, text, commas, dimensions and coefficients of 0 or less, dimensions of 1,000,000 mm or more, coefficients of 1000×10⁻⁶/K or more, temperatures of −273.15 °C or less or 10,000 °C or more, numbers too large, negative uncertainty, and invalid chart ranges show the reason at the field and do not calculate

@@ -16,6 +16,13 @@
     return { L20, L2, delta, perK: L20 * a, dT: T2 - T1, ea, et, worst: ea + et, rss: Math.hypot(ea, et) };
   }
 
+  function range({ L, alpha, T1, lo, hi }) {
+    const a = alpha * PER;
+    const L20 = L / (1 + a * (T1 - REF));
+    const at = T => T === REF ? L20 : L20 * (1 + a * (T - REF));
+    return { Llo: at(lo), Lhi: at(hi), span: L20 * a * (hi - lo) };
+  }
+
   function band({ L20, alpha, p, t, Tref }, T) {
     const a = alpha * PER;
     const mid = L20 * a * (T - REF);
@@ -74,12 +81,12 @@
 
   function validateRange(lo, hi) {
     const a = parseNum(lo), b = parseNum(hi);
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return { ok: false, msg: '範囲に数値を入れてください。' };
-    if (a <= -273.15 || b >= TMAX) return { ok: false, msg: '範囲は-273.15℃より高く10000℃より低くしてください。' };
-    if (!(a < b)) return { ok: false, msg: '範囲は下限を上限より小さくしてください。' };
-    if (b - a < SPAN_MIN) return { ok: false, msg: '範囲の幅は0.01℃以上にしてください。' };
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return { ok: false, msg: '最小温度と最大温度に数値を入れてください。' };
+    if (a <= -273.15 || b >= TMAX) return { ok: false, msg: '最小温度と最大温度は-273.15℃より高く10000℃より低くしてください。' };
+    if (!(a < b)) return { ok: false, msg: '最小温度は最大温度より低くしてください。' };
+    if (b - a < SPAN_MIN) return { ok: false, msg: '最大温度と最小温度の差は0.01℃以上にしてください。' };
     return { ok: true, lo: a, hi: b };
   }
 
-  return { REF, convert, band, parseNum, validate, validateRange };
+  return { REF, convert, range, band, parseNum, validate, validateRange };
 });

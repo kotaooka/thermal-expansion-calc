@@ -77,9 +77,13 @@
     });
     const rg = Thermal.validateRange(st.lo, st.hi);
     ['lo', 'hi'].forEach(k => { $(k).classList.toggle('bad', !rg.ok); $(k).setAttribute('aria-invalid', String(!rg.ok)); });
+    $('range-why').textContent = rg.ok ? '' : t(rg.msg);
 
     const T2v = Thermal.parseNum(st.T2);
     $('k1l').textContent = v.errors.T2 || !Number.isFinite(T2v) ? t('求めたい温度のときの寸法') : t('{0}℃のときの寸法', fmtT(T2v));
+    $('k4l').textContent = rg.ok ? t('{0}℃のときの寸法', fmtT(rg.lo)) : t('最小温度のときの寸法');
+    $('k5l').textContent = rg.ok ? t('{0}℃のときの寸法', fmtT(rg.hi)) : t('最大温度のときの寸法');
+    ['k4', 'k5', 'k6'].forEach(k => { $(k).textContent = '—'; });
     if (!v.ok) {
       $('k1').textContent = '—'; $('k2').textContent = '—'; $('k3').textContent = '—';
       $('kpis').classList.add('off');
@@ -102,6 +106,12 @@
     $('k1').textContent = fmt(r.L2, 5);
     $('k2').textContent = sgn(um(r.delta), 2);
     $('k3').textContent = `±${fmt(um(r.worst), 2)} / ±${fmt(um(r.rss), 2)}`;
+    const span = rg.ok ? Thermal.range({ L: x.L, alpha: x.alpha, T1: x.T1, lo: rg.lo, hi: rg.hi }) : null;
+    if (span) {
+      $('k4').textContent = fmt(span.Llo, 5);
+      $('k5').textContent = fmt(span.Lhi, 5);
+      $('k6').textContent = fmt(um(span.span), 2);
+    }
 
     const rows = [];
     const add = (name, sub, val, unit) => rows.push({ name, sub, val, unit: t(unit) });
@@ -119,6 +129,11 @@
     add(t('ずれの幅（最大）'), t('2つのずれの和'), '±' + fmt(um(r.worst), 2), 'µm');
     add(t('ずれの幅（二乗和）'), t('√（2つのずれの二乗の和）'), '±' + fmt(um(r.rss), 2), 'µm');
     add(t('1℃あたりの変化'), 'L₂₀ × α', fmt(um(r.perK), 3), 'µm/℃');
+    if (span) {
+      add(t('{0}℃のときの寸法（最小温度）', fmtT(rg.lo)), 'L₂₀ × (1 + α × (Tₗ − 20))', fmt(span.Llo, 5), 'mm');
+      add(t('{0}℃のときの寸法（最大温度）', fmtT(rg.hi)), 'L₂₀ × (1 + α × (Tₕ − 20))', fmt(span.Lhi, 5), 'mm');
+      add(t('範囲での寸法の差'), 'L₂₀ × α × (Tₕ − Tₗ)', fmt(um(span.span), 2), 'µm');
+    }
     $('res').innerHTML = rows.map(o => `<tr><th>${esc(o.name)}<small>${esc(o.sub)}</small></th><td>${o.val}<span class="u">${o.unit}</span></td></tr>`).join('');
     $('msgs').innerHTML = '';
 
@@ -136,6 +151,7 @@
     const matName = m ? t(m.name) : t('任意の値');
     copyRows = [[t('項目'), t('値'), t('単位')], [t('材料'), matName, ''], [t('線膨張係数'), String(x.alpha), '×10^-6/K'],
       [t('測った寸法'), String(x.L), 'mm'], [t('部品の温度'), String(x.T1), t('℃')], [t('求めたい温度'), String(x.T2), t('℃')]];
+    if (span) copyRows.push([t('最小温度'), String(rg.lo), t('℃')], [t('最大温度'), String(rg.hi), t('℃')]);
     copyRows.push([t('係数のばらつき'), String(x.p), '±%'], [t('温度の誤差'), String(x.t), t('±℃')]);
     rows.forEach(o => copyRows.push([o.name, o.val.replace('−', '-'), o.unit]));
   }

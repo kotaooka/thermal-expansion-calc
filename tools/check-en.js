@@ -105,6 +105,17 @@ async function leftovers(page) {
   const after = await ja.evaluate(() => [document.getElementById('T2').value, document.getElementById('k1l').textContent]);
   if (after[0] !== '20' || !after[1].startsWith('20℃')) problems.push(`「20℃にする」の後が違う: ${after}`);
   if (await btn()) problems.push('求めたい温度が 20℃ なのに「20℃にする」が出たまま');
+  await ja.click('#example');
+  await ja.fill('#lo', '-10');
+  await ja.fill('#hi', '60');
+  const rng = await ja.evaluate(() => ['k4l', 'k4', 'k5l', 'k5', 'k6', 'range-why'].map(id => document.getElementById(id).textContent));
+  if (rng[0] !== '−10℃のときの寸法' || rng[2] !== '60℃のときの寸法' || rng[3] !== '150.13159' || rng[5] !== '') problems.push(`最小・最大の温度の寸法が違う: ${rng}`);
+  await ja.fill('#T2', '60');
+  const at60 = await ja.evaluate(() => document.getElementById('k1').textContent);
+  if (at60 !== rng[3]) problems.push(`最大温度と求めたい温度が同じ 60℃ なのに寸法が違う: ${at60} / ${rng[3]}`);
+  await ja.fill('#lo', '90');
+  const badRange = await ja.evaluate(() => ['k1', 'k4', 'k5', 'k6', 'range-why'].map(id => document.getElementById(id).textContent));
+  if (badRange[0] === '—' || badRange[1] !== '—' || badRange[3] !== '—' || !badRange[4]) problems.push(`最小温度 ≥ 最大温度のときの表示が違う: ${badRange}`);
   await ja.close();
   const en = await open('en/', CASES[0]);
   const ids = await en.evaluate(() => [...document.querySelectorAll('#mat option')].map(o => o.value));

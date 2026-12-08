@@ -23,6 +23,10 @@ expected.forEach((c, i) => {
     const r = T.convert({ L: x.L, alpha: x.alpha, T1: x.T1, T2: x.T2, p: x.p, t: x.t });
     for (const k of Object.keys(c.convert)) near(r[k], c.convert[k], `convert.${k}`);
   });
+  test(`使う温度の範囲の寸法 #${i}`, () => {
+    const r = T.range({ L: x.L, alpha: x.alpha, T1: x.T1, lo: x.lo, hi: x.hi });
+    for (const k of Object.keys(c.range)) near(r[k], c.range[k], `range.${k}`);
+  });
   test(`求めたい温度 20℃ は 20℃換算と同じ #${i}`, () => {
     const r = T.convert({ L: x.L, alpha: x.alpha, T1: x.T1, T2: 20, p: x.p, t: x.t });
     const map = { L20: 'L20', L2: 'L20', delta: 'corr', perK: 'perK', ea: 'ea', et: 'et', worst: 'worst', rss: 'rss' };
@@ -195,5 +199,5 @@ test('英語版：t() が訳と差し込みを返す', () => {
 });
 
 const total = passed + fails.length;
-console.log(`${passed}/${total} 合格（独立した実装との照合 ${expected.length} 組 × 2、最大の相対差 ${maxRel.toExponential(2)}、材料 ${M.MATERIALS.length} 件）`);
+console.log(`${passed}/${total} 合格（独立した実装との照合 ${expected.length} 組 × 3、最大の相対差 ${maxRel.toExponential(2)}、材料 ${M.MATERIALS.length} 件）`);
 if (fails.length) { fails.forEach(f => console.log('✕ ' + f)); process.exit(1); }

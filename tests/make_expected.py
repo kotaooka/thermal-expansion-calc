@@ -47,15 +47,21 @@ def main():
         t = D(rnd.choice(['0', '0.1', '0.5', '1', '2']))
         cases.append((str(L), str(a), str(T1), str(T2), str(p), str(t)))
 
+    rr = random.Random(20261209)
     out = []
     for Ls, as_, T1s, T2s, ps, ts in cases:
         L, a, T1, T2, p, t = D(Ls), D(as_) / D(10) ** 6, D(T1s), D(T2s), D(ps), D(ts)
+        los, his = rr.choice([('-20', '80'), ('-40', '120'), ('0', '40'), ('15.5', '25.5'), ('-55', '150')])
+        lo, hi = D(los), D(his)
         L20, corr = to20(L, a, T1)
         s20 = spread(corr, L20, a, p, t, D(1))
         c20, L2, dL = change(L, a, T1, T2)
         sdt = spread(dL, c20, a, p, t, D(1))
+        _, Llo, _ = change(L, a, T1, lo)
+        _, Lhi, _ = change(L, a, T1, hi)
         out.append({
-            'in': {'L': float(Ls), 'alpha': float(as_), 'T1': float(T1s), 'T2': float(T2s), 'p': float(ps), 't': float(ts)},
+            'in': {'L': float(Ls), 'alpha': float(as_), 'T1': float(T1s), 'T2': float(T2s), 'p': float(ps), 't': float(ts), 'lo': float(los), 'hi': float(his)},
+            'range': {'Llo': float(Llo), 'Lhi': float(Lhi), 'span': float(Lhi - Llo)},
             'to20': {'L20': float(L20), 'corr': float(corr), 'perK': float(L20 * a),
                      'ea': float(s20[0]), 'et': float(s20[1]), 'worst': float(s20[2]), 'rss': float(s20[3])},
             'convert': {'L20': float(c20), 'L2': float(L2), 'delta': float(dL), 'perK': float(c20 * a),
