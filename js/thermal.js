@@ -41,31 +41,43 @@
     if (s === undefined || s === null) return NaN;
     const z = String(s).trim()
       .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-      .replace(/[．。]/g, '.').replace(/[−－ー‐–—]/g, '-').replace(/[＋]/g, '+').replace(/[,，]/g, '');
+      .replace(/[．。]/g, '.').replace(/[−－ー‐–—]/g, '-').replace(/[＋]/g, '+');
     if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(z)) return NaN;
     return Number(z);
   }
 
+  const TMAX = 10000, AMAX = 1000, LMAX = 1e6, SPAN_MIN = 0.01;
   const MSG = {
     empty: '数値を入れてください。',
-    pos: '0より大きい数値を入れてください。',
+    comma: 'コンマは使えません。小数点は「.」で入れてください。',
+    huge: '大きすぎて計算できない数値です。',
+    len: '0より大きく1000000 mmより小さい値を入れてください。',
+    alpha: '0より大きく1000より小さい値を入れてください。',
     nonneg: '0以上の数値を入れてください。',
-    temp: '-273.15℃より高い温度を入れてください。',
+    temp: '-273.15℃より高く10000℃より低い温度を入れてください。',
+  };
+  const RULE = {
+    len: v => v > 0 && v < LMAX,
+    alpha: v => v > 0 && v < AMAX,
+    nonneg: v => v >= 0,
+    temp: v => v > -273.15 && v < TMAX,
   };
 
   function validate(raw, mode) {
     const errors = {};
     const values = {};
     function read(key, rule) {
-      const v = parseNum(raw[key]);
-      if (raw[key] === undefined || String(raw[key]).trim() === '' || !Number.isFinite(v)) { errors[key] = MSG.empty; return; }
-      if (rule === 'pos' && !(v > 0)) { errors[key] = MSG.pos; return; }
-      if (rule === 'nonneg' && !(v >= 0)) { errors[key] = MSG.nonneg; return; }
-      if (rule === 'temp' && !(v > -273.15)) { errors[key] = MSG.temp; return; }
+      const s = raw[key] === undefined || raw[key] === null ? '' : String(raw[key]).trim();
+      if (s === '') { errors[key] = MSG.empty; return; }
+      if (/[,，]/.test(s)) { errors[key] = MSG.comma; return; }
+      const v = parseNum(s);
+      if (Number.isNaN(v)) { errors[key] = MSG.empty; return; }
+      if (!Number.isFinite(v)) { errors[key] = MSG.huge; return; }
+      if (!RULE[rule](v)) { errors[key] = MSG[rule]; return; }
       values[key] = v;
     }
-    read('L', 'pos');
-    read('alpha', 'pos');
+    read('L', 'len');
+    read('alpha', 'alpha');
     read('T1', 'temp');
     if (mode === 'change') read('T2', 'temp');
     read('p', 'nonneg');
@@ -76,8 +88,9 @@
   function validateRange(lo, hi) {
     const a = parseNum(lo), b = parseNum(hi);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return { ok: false, msg: '範囲に数値を入れてください。' };
-    if (a <= -273.15) return { ok: false, msg: '範囲の下限は-273.15℃より高くしてください。' };
+    if (a <= -273.15 || b >= TMAX) return { ok: false, msg: '範囲は-273.15℃より高く10000℃より低くしてください。' };
     if (!(a < b)) return { ok: false, msg: '範囲は下限を上限より小さくしてください。' };
+    if (b - a < SPAN_MIN) return { ok: false, msg: '範囲の幅は0.01℃以上にしてください。' };
     return { ok: true, lo: a, hi: b };
   }
 

@@ -21,15 +21,15 @@
     { id: 'a5052', group: 'アルミニウム', name: 'A5052-H34', alpha: 23.8, src: UACJ },
     { id: 'a6061', group: 'アルミニウム', name: 'A6061-T6', alpha: 23.6, src: UACJ },
     { id: 'c1100', group: '銅・銅合金', name: 'C1100-O（タフピッチ銅）', alpha: 17.7, src: UACJ },
-    { id: 'c2600', group: '銅・銅合金', name: 'C2600（黄銅）', alpha: 19.9, src: { title: '三菱マテリアル 銅加工事業「Brass」Technical Data の物性の表', url: 'https://www.mitsubishi-copper.com/en/products/materials/brass/', range: '293〜573 Kの平均' } },
+    { id: 'c2600', group: '銅・銅合金', name: 'C2600（黄銅）', alpha: 19.9, src: { title: '三菱マテリアル 銅加工事業「Brass」Physical properties の表', url: 'https://www.mitsubishi-copper.com/en/products/materials/brass/', range: '293〜573 Kの平均' } },
     { id: 'cusn6', group: '銅・銅合金', name: 'りん青銅 CuSn6（C5191相当）', alpha: 18.5, src: { title: 'Aurubis Material Datasheet CuSn6（PNA 282）', url: 'https://www.aurubis.com/dam/jcr:6eaf4a8d-ba49-4d2b-ae4f-72c36374a8fa/PNA%20282_CuSn6_C51900-EN.pdf', range: '20〜300℃', note: 'JIS C5191は資料の「相当する規格」の欄による' } },
-    { id: 'ti', group: 'チタン', name: '純チタン', alpha: 8.4, src: { title: '大同特殊鋼「Basic physical properties of Titanium Alloys」', url: 'https://www.daido.co.jp/en/products/titanium/properties/index.html', range: '温度範囲の記載なし' } },
+    { id: 'ti', group: 'チタン', name: 'チタン（グレードの記載なし）', alpha: 8.4, src: { title: '大同特殊鋼「Basic physical properties of Titanium Alloys」の「Titanium」の行', url: 'https://www.daido.co.jp/en/products/titanium/properties/index.html', range: '温度範囲の記載なし' } },
     { id: 'alumina', group: 'セラミック・ガラス', name: 'アルミナ 99%（京セラ AO479O）', alpha: 7.2, src: { title: '京セラ ファインセラミックス「Coefficient of Thermal Expansion」', url: 'https://global.kyocera.com/prdct/fc/list/tokusei/bouchou/', range: '40〜400℃' } },
     { id: 'quartz', group: 'セラミック・ガラス', name: '石英ガラス（Momentive）', alpha: 0.55, src: { title: 'Momentive Technologies「Quartz Properties」Typical Physical Properties of Fused Quartz', url: 'https://www.momentivetech.com/quartz-properties-2024', range: '20〜320℃' } },
-    { id: 'pom', group: '樹脂', name: 'POM（テナック 4010）', alpha: 100, src: { title: '旭化成 テナック パンフレット 物性表', url: 'https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/10/tenac_pamphlet.pdf', range: '温度範囲の記載なし', note: 'ISO 11359。10×10⁻⁵/Kを換算' } },
-    { id: 'pa66', group: '樹脂', name: 'PA66（レオナ 1300S 絶乾）', alpha: 80, src: { title: '旭化成 Leona Series Data Sheet', url: 'https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf', range: '温度範囲の記載なし', note: 'ASTM D696。8×10⁻⁵/Kを換算' } },
+    { id: 'pom', group: '樹脂', name: 'POM（テナック 4010）', alpha: 100, src: { title: '旭化成「テナック（ホモポリマー）物性表-1」', url: 'https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/10/tenac_pamphlet.pdf', range: '温度範囲の記載なし', note: 'ISO 11359。10×10⁻⁵/Kを換算' } },
+    { id: 'pa66', group: '樹脂', name: 'PA66（レオナ 1300S 成形直後）', alpha: 80, src: { title: '旭化成 Leona Series Data Sheet', url: 'https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf', range: '温度範囲の記載なし', note: 'ASTM D696。DRY（成形直後）の値。8×10⁻⁵/Kを換算' } },
     { id: 'pc', group: '樹脂', name: 'PC（ユーピロン S-3000R 流れ方向）', alpha: 65, src: { title: '三菱エンジニアリングプラスチックス「Iupilon EMI shielding grade – Properties」', url: 'https://www.m-ep.co.jp/assets/document/product/pdf/en/emi-shielding1-properties.pdf', range: '温度範囲の記載なし', note: 'ISO 11359-2。参考のS-3000Rの列。直角方向は66' } },
-    { id: 'peek', group: '樹脂', name: 'PEEK（VICTREX 450G 流れ方向）', alpha: 45, src: { title: 'Victrex PEEK 450G Datasheet', url: 'https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g', range: '143℃より低い温度', note: 'ISO 11359-2。平均は55' } },
+    { id: 'peek', group: '樹脂', name: 'PEEK（VICTREX 450G 流れ方向）', alpha: 45, src: { title: 'VICTREX 450G™ Polymer - Datasheet', url: 'https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g', range: '143℃より低い温度', note: 'ISO 11359-2。平均は55' } },
   ];
   return { MATERIALS };
 });

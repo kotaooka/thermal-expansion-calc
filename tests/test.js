@@ -82,6 +82,30 @@ test('範囲の下限 ≥ 上限は不正', () => {
   const v = T.validateRange('80', '-20');
   assert.strictEqual(v.ok, false);
 });
+const ok = { L: '10', alpha: '23.8', T1: '20', T2: '30', p: '5', t: '0.5' };
+[
+  ['コンマは小数点として読まない', { L: '150,012' }, 'L'],
+  ['全角のコンマも読まない', { p: '0，5' }, 'p'],
+  ['係数は1000未満', { alpha: '1000' }, 'alpha'],
+  ['温度は10000℃未満', { T1: '10000' }, 'T1'],
+  ['変えた後の温度も10000℃未満', { T2: '1e5' }, 'T2'],
+  ['大きすぎて計算できない数値', { L: '1e400' }, 'L'],
+  ['寸法は1000000 mm未満', { L: '1e6' }, 'L'],
+].forEach(([name, patch, field]) => test(name, () => {
+  const v = T.validate(Object.assign({}, ok, patch), 'change');
+  assert.strictEqual(v.ok, false);
+  assert.ok(v.errors[field], `${field} に理由がない`);
+}));
+test('上限ぎりぎりの値は通る', () => {
+  const v = T.validate(Object.assign({}, ok, { L: '999999', alpha: '999', T1: '9999', T2: '-273' }), 'change');
+  assert.strictEqual(v.ok, true);
+});
+[['1e20', '100000000000000020000'], ['-20', '10000'], ['20', '20.001']].forEach(([lo, hi]) => test(`範囲 ${lo}〜${hi} は不正`, () => {
+  assert.strictEqual(T.validateRange(lo, hi).ok, false);
+}));
+test('範囲 -20〜9999 は通る', () => {
+  assert.strictEqual(T.validateRange('-20', '9999').ok, true);
+});
 test('全角の数字・マイナスを読める', () => {
   const v = T.validate({ L: '１５０．０１２', alpha: '23.8', T1: '−5', p: '5', t: '0.5' }, 'to20');
   assert.strictEqual(v.ok, true);
@@ -95,6 +119,16 @@ M.MATERIALS.forEach(m => test(`材料 ${m.id}`, () => {
   assert.ok(m.alpha > 0 && m.alpha < 300, '係数');
   assert.ok(m.src && m.src.title && /^https?:\/\//.test(m.src.url) && m.src.range, '出典');
 }));
+const SOURCE_ALPHA = {
+  sus304: 17.3, sus316: 16.0, sus410: 9.9, sus430: 10.4, dc11: 10.6, dc53: 11.5,
+  'gb-steel': 10.8, 'gb-carbide': 5.5, 'gb-cera': 9.3, a1100: 23.6, a5052: 23.8, a6061: 23.6,
+  c1100: 17.7, c2600: 19.9, cusn6: 18.5, ti: 8.4, alumina: 7.2, quartz: 0.55,
+  pom: 100, pa66: 80, pc: 65, peek: 45,
+};
+test('材料の係数が出典の値と一致する', () => {
+  assert.deepStrictEqual(Object.keys(SOURCE_ALPHA).sort(), M.MATERIALS.map(m => m.id).sort());
+  M.MATERIALS.forEach(m => assert.strictEqual(m.alpha, SOURCE_ALPHA[m.id], m.id));
+});
 test('材料の id は重ならない', () => {
   const ids = M.MATERIALS.map(m => m.id);
   assert.strictEqual(new Set(ids).size, ids.length);

@@ -20,7 +20,8 @@
   const blank = () => ({ mode: 'to20', mat: CUSTOM, alpha: '', L: '', T1: '', T2: '', p: '0', t: '0', lo: '-20', hi: '80' });
 
   let st = Object.assign(example(), store.get() || {});
-  if (st.mat !== CUSTOM && !byId(st.mat)) st.mat = CUSTOM;
+  if (st.mode !== 'to20' && st.mode !== 'change') st.mode = 'to20';
+  if (st.mat !== CUSTOM && (!byId(st.mat) || Thermal.parseNum(st.alpha) !== byId(st.mat).alpha)) st.mat = CUSTOM;
 
   const sel = $('mat');
   (function fillMaterials() {
@@ -72,7 +73,7 @@
       $(k + '-why').textContent = e || '';
     });
     const rg = Thermal.validateRange(st.lo, st.hi);
-    $('lo').classList.toggle('bad', !rg.ok); $('hi').classList.toggle('bad', !rg.ok);
+    ['lo', 'hi'].forEach(k => { $(k).classList.toggle('bad', !rg.ok); $(k).setAttribute('aria-invalid', String(!rg.ok)); });
 
     if (!v.ok) {
       $('k1').textContent = '—'; $('k2').textContent = '—'; $('k3').textContent = '—';
@@ -82,10 +83,18 @@
       copyRows = [];
       return;
     }
-    $('kpis').classList.remove('off');
     const x = v.values;
     const r = ch ? Thermal.change({ L: x.L, alpha: x.alpha, T1: x.T1, T2: x.T2, p: x.p, t: x.t })
       : Thermal.toTwenty({ L: x.L, alpha: x.alpha, T: x.T1, p: x.p, t: x.t });
+    if (![r.L20, r.perK, r.worst, r.rss, ch ? r.delta : r.corr].every(Number.isFinite)) {
+      $('k1').textContent = '—'; $('k2').textContent = '—'; $('k3').textContent = '—';
+      $('kpis').classList.add('off');
+      $('msgs').innerHTML = '<div class="msg err">値が大きすぎて計算できません。寸法を小さくしてください。</div>';
+      $('res').innerHTML = ''; $('notes').innerHTML = ''; $('plot').innerHTML = ''; $('legend').innerHTML = '';
+      copyRows = [];
+      return;
+    }
+    $('kpis').classList.remove('off');
     const main = ch ? r.L2 : r.L20;
     const diff = ch ? r.delta : r.corr;
     $('k1l').textContent = ch ? `${fmtT(x.T2)}℃のときの寸法` : '20℃に換算した寸法';
@@ -120,7 +129,7 @@
     const m = byId(st.mat);
     const temps = ch ? [x.T1, x.T2] : [x.T1];
     if (!ch) notes.push(['info', '部品の膨張だけを補正しています。測定器（ノギス・マイクロメータ・ゲージ）も部品と同じ温度で、材料の膨張が近いときは、測定器も同じだけ伸びているので補正しすぎになります。']);
-    if (temps.some(T => Math.abs(T - 20) > 50)) notes.push(['warn', '20℃から50℃以上離れた温度です。係数は温度によって変わるので、資料の温度範囲と合っているかを確かめ、結果は目安として見てください。']);
+    if (temps.some(T => Math.abs(T - 20) > 50)) notes.push(['warn', '20℃から50℃より離れた温度です。係数は温度によって変わるので、資料の温度範囲と合っているかを確かめ、結果は目安として見てください。']);
     if (m && m.group === '樹脂') notes.push(['warn', '樹脂の係数は、グレード・充填材・成形の向き（流れ方向と直角方向）で大きく変わります。使う材料のグレードの資料の値を入れてください。吸水による寸法変化はこの計算に入りません。']);
     if (Math.abs(r.dT) > 0 && x.p === 0 && x.t === 0) notes.push(['info', '係数のばらつきと温度の誤差が0なので、ずれの幅は0になります。温度計の精度や係数の資料の幅を入れると、結果がどれくらいずれうるかが分かります。']);
     $('notes').innerHTML = notes.map(([k, s]) => `<div class="msg ${k}">${esc(s)}</div>`).join('');
@@ -160,12 +169,18 @@
     const Y = v => mt + (ymax - v) / (ymax - ymin) * (H - mt - mb);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ch ? '元の温度からの寸法の変化' : '20℃の寸法からの変化'}と温度の図">`;
     const xs = niceStep(Thi - Tlo);
-    for (let T = Math.ceil(Tlo / xs) * xs; T <= Thi + 1e-9; T += xs) {
+    const x0 = Math.ceil(Tlo / xs);
+    for (let i = 0; i <= 50; i++) {
+      const T = (x0 + i) * xs;
+      if (T > Thi + xs * 1e-9) break;
       s += `<line x1="${X(T)}" x2="${X(T)}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)"/><text x="${X(T)}" y="${H - mb + 16}" font-size="11" text-anchor="middle" fill="var(--muted)">${fmtT(+T.toFixed(6))}</text>`;
     }
     const ys = niceStep(ymax - ymin);
-    for (let v = Math.ceil(ymin / ys) * ys; v <= ymax + 1e-9; v += ys) {
-      const lab = Math.abs(v) < ys * 1e-6 ? '0' : fmt(v, ys < 1 ? Math.min(3, Math.ceil(-Math.log10(ys))) : 0);
+    const y0 = Math.ceil(ymin / ys), yd = ys < 1 ? Math.min(12, Math.ceil(-Math.log10(ys) - 1e-9)) : 0;
+    for (let i = 0; i <= 50; i++) {
+      const v = (y0 + i) * ys;
+      if (v > ymax + ys * 1e-9) break;
+      const lab = Math.abs(v) < ys * 1e-6 ? '0' : fmt(v, yd);
       s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${lab}</text>`;
     }
     s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
@@ -226,7 +241,7 @@
     const fallback = () => {
       const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } if (ok) done(); else toast('コピーできませんでした');
       ta.remove();
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();

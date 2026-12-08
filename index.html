@@ -104,7 +104,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .msg.info { background: var(--accent-weak); color: var(--ink); }
 .msgs { display: flex; flex-direction: column; gap: 6px; }
 .figure { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
-.figure svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.figure svg { display: block; width: 100%; height: auto; }
 table.res { border-collapse: collapse; width: 100%; font-size: .9rem; }
 table.res th { text-align: left; font-weight: 400; color: var(--ink2); padding: 5px 8px 5px 0; }
 table.res th small { display: block; color: var(--muted); font-size: .74rem; }
@@ -152,9 +152,9 @@ select { font-family: var(--f-ui); font-weight: 400; }
 <main class="wrap">
 <p class="lead">材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算します。温度が変わったときに寸法がいくつ変わるかも求めます。</p>
 
-<section class="box" aria-label="主な結果" aria-live="polite">
+<section class="box" aria-label="主な結果">
   <div class="verdict" id="kpis">
-    <div class="kpi main"><span id="k1l">20℃に換算した寸法</span><b id="k1">—</b><small>mm</small></div>
+    <div class="kpi main" aria-live="polite"><span id="k1l">20℃に換算した寸法</span><b id="k1">—</b><small>mm</small></div>
     <div class="kpi"><span id="k2l">補正量</span><b id="k2">—</b><small>µm</small></div>
     <div class="kpi"><span>ずれの幅（最大 / 二乗和）</span><b id="k3">—</b><small>µm</small></div>
   </div>
@@ -170,23 +170,23 @@ select { font-family: var(--f-ui); font-weight: 400; }
     <h2>材料</h2>
     <div class="fields mat">
       <div class="field"><label for="mat">材料</label><select id="mat"></select></div>
-      <div class="field"><label for="alpha">線膨張係数 <span class="unit">×10⁻⁶/K</span></label><input id="alpha" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="alpha-why"></span></div>
+      <div class="field"><label for="alpha">線膨張係数 <span class="unit">×10⁻⁶/K</span></label><input id="alpha" aria-describedby="alpha-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="alpha-why"></span></div>
     </div>
     <p class="src" id="src"></p>
   </section>
   <section class="box">
     <h2>寸法と温度</h2>
     <div class="fields">
-      <div class="field"><label for="L" id="L-l">測定値 <span class="unit">mm</span></label><input id="L" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
-      <div class="field"><label for="T1" id="T1-l">部品の温度 <span class="unit">℃</span></label><input id="T1" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
-      <div class="field" id="T2-f"><label for="T2">変えた後の温度 <span class="unit">℃</span></label><input id="T2" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
+      <div class="field"><label for="L" id="L-l">測定値 <span class="unit">mm</span></label><input id="L" aria-describedby="L-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
+      <div class="field"><label for="T1" id="T1-l">部品の温度 <span class="unit">℃</span></label><input id="T1" aria-describedby="T1-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
+      <div class="field" id="T2-f"><label for="T2">変えた後の温度 <span class="unit">℃</span></label><input id="T2" aria-describedby="T2-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
     </div>
   </section>
   <section class="box">
     <h2>ずれの見積もり</h2>
     <div class="fields">
-      <div class="field"><label for="p">係数のばらつき <span class="unit">±%</span></label><input id="p" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="p-why"></span></div>
-      <div class="field"><label for="t">温度の誤差 <span class="unit">±℃</span></label><input id="t" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="t-why"></span></div>
+      <div class="field"><label for="p">係数のばらつき <span class="unit">±%</span></label><input id="p" aria-describedby="p-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="p-why"></span></div>
+      <div class="field"><label for="t">温度の誤差 <span class="unit">±℃</span></label><input id="t" aria-describedby="t-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="t-why"></span></div>
     </div>
     <div class="row"><button class="btn" type="button" id="example">例を入れる</button><button class="btn" type="button" id="reset">入力を消す</button><button class="btn" type="button" id="copy">結果をコピー</button></div>
   </section>
