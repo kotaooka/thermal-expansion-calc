@@ -121,11 +121,11 @@ Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, g
 
 ## Verification
 
-`node tests/test.js` checks the following (135 tests pass).
+`node tests/test.js` checks the following (138 tests pass).
 
 - **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases (conversion to the target temperature, and conversion to 20 °C with the target temperature set to 20 °C), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
 - **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83% and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)
-- **Properties**: the change is 0 when the part temperature and the target temperature are equal, converting and converting back returns the original value, and the error from temperature error does not depend on the target temperature
+- **Properties**: the change is 0 when the part temperature and the target temperature are equal, converting and converting back returns the original value, the error from temperature error does not depend on the target temperature, and the chart line and band match the computed change and error range
 - **Invalid input**: empty, text, commas, dimensions and coefficients of 0 or less, dimensions of 1,000,000 mm or more, coefficients of 1000×10⁻⁶/K or more, temperatures of −273.15 °C or less or 10,000 °C or more, numbers too large, negative uncertainty, and invalid chart ranges show the reason at the field and do not calculate
 - **Material list**: every material has a coefficient, source title, URL and temperature range, and ids do not repeat. The coefficients were checked one by one against the sources, copied into the tests, and compared with the list
 - **English version**: every Japanese string on the page and in the scripts has a translation, the generated English page is in sync with the Japanese page, no Japanese is left in the English page, and the placeholders match

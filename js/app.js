@@ -21,9 +21,10 @@
   });
   const blank = () => ({ mat: CUSTOM, alpha: '', L: '', T1: '', T2: '20', p: '0', t: '0', lo: '-20', hi: '80' });
 
-  const saved = store.get() || {};
+  const got = store.get();
+  const saved = got && typeof got === 'object' && !Array.isArray(got) ? got : {};
   if ('mode' in saved) {
-    if (saved.mode !== 'change') saved.T2 = '20';
+    if (saved.mode !== 'change' || !String(saved.T2 ?? '').trim()) saved.T2 = '20';
     delete saved.mode;
   }
   let st = Object.assign(example(), saved);
@@ -149,7 +150,7 @@
   function plot(r, x, rg) {
     const W = 640, H = 300, ml = 62, mr = 18, mt = 18, mb = 40;
     const Tlo = rg.lo, Thi = rg.hi;
-    const f = T => Thermal.band({ L20: r.L20, alpha: x.alpha, p: x.p, t: x.t, k: 1, Tref: x.T1 }, T);
+    const f = T => Thermal.band({ L20: r.L20, alpha: x.alpha, p: x.p, t: x.t, Tref: x.T1 }, T);
     const yv = T => um(f(T).mid - f(x.T1).mid);
     const hv = T => um(f(T).half);
     const N = 80;

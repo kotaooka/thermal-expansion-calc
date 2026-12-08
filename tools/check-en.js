@@ -28,13 +28,11 @@ const CASES = [
   { mat: 'custom', alpha: '', L: '1,5', T1: '-300', T2: '', p: '-1', t: 'x', lo: '80', hi: '-20' },
   { mat: 'custom', alpha: '2000', L: '1e7', T1: '20000', T2: '', p: '0', t: '0', lo: '-20', hi: '20000' },
   { mat: 'quartz', alpha: '0.55', L: '100', T1: '200', T2: '60', p: '0', t: '0', lo: '300', hi: '400' },
-  { mode: 'to20', mat: 'a5052', alpha: '23.8', L: '150.012', T1: '26.5', T2: '60', p: '5', t: '0.5', lo: '-20', hi: '80' },
-  { mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '85', p: '3', t: '1', lo: '-20', hi: '120' },
 ];
 const MIGRATE = [
   [{ mode: 'to20', mat: 'a5052', alpha: '23.8', L: '150.012', T1: '26.5', T2: '60', p: '5', t: '0.5', lo: '-20', hi: '80' }, '20'],
   [{ mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '85', p: '3', t: '1', lo: '-20', hi: '120' }, '85'],
-  [{ mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '', p: '3', t: '1', lo: '-20', hi: '120' }, ''],
+  [{ mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '', p: '3', t: '1', lo: '-20', hi: '120' }, '20'],
 ];
 
 async function state(page) {
@@ -93,6 +91,12 @@ async function leftovers(page) {
     if (got[0] !== want) problems.push(`前の版の入力（${st.mode}）で求めたい温度が ${want} にならない: ${got[0]}`);
     if ('mode' in saved) problems.push(`前の版の mode が保存に残る: ${JSON.stringify(saved)}`);
     await ja.close();
+  }
+  for (const broken of ['x', 1, true, [1, 2]]) {
+    const pg = await open('', broken);
+    const k1 = await pg.evaluate(() => document.getElementById('k1').textContent);
+    if (k1 !== '149.98880') problems.push(`保存値が ${JSON.stringify(broken)} のときに例の値で開かない: ${k1}`);
+    await pg.close();
   }
   const ja = await open('', CASES[1]);
   const btn = async () => ja.evaluate(() => !document.getElementById('to20').hidden);

@@ -16,11 +16,10 @@
     return { L20, L2, delta, perK: L20 * a, dT: T2 - T1, ea, et, worst: ea + et, rss: Math.hypot(ea, et) };
   }
 
-  function band({ L20, alpha, p, t, k, Tref }, T) {
+  function band({ L20, alpha, p, t, Tref }, T) {
     const a = alpha * PER;
     const mid = L20 * a * (T - REF);
-    const base = Tref === undefined ? REF : Tref;
-    const half = Math.abs(L20 * a * (T - base)) * p / 100 + L20 * a * t * k;
+    const half = Math.abs(L20 * a * (T - Tref)) * p / 100 + L20 * a * t;
     return { mid, half };
   }
 

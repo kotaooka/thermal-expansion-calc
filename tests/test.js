@@ -57,11 +57,18 @@ test('NIST（Doiron 2006）例題1の試験ゲージの温度と係数による�
   assert.strictEqual(et, 0.69, `温度 ${r.et * 1e3} µm`);
   assert.strictEqual(ea, 0.035, `係数 ${r.ea * 1e3} µm`);
 });
-test('グラフの帯は 20℃ で温度の誤差の分だけ', () => {
-  const b = T.band({ L20: 100, alpha: 10, p: 5, t: 0.5, k: 1 }, 20);
-  assert.ok(Math.abs(b.mid) < 1e-15);
+test('グラフの帯は部品の温度で温度の誤差の分だけ', () => {
+  const b = T.band({ L20: 100, alpha: 10, p: 5, t: 0.5, Tref: 26 }, 26);
   assert.ok(Math.abs(b.half - 100 * 10e-6 * 0.5) < 1e-15);
 });
+[[150.012, 23.8, 26.5, 20, 5, 0.5], [200, 17.3, 20, 85, 3, 1], [50, 100, 23, -10, 10, 0]].forEach(([L, alpha, T1, T2, p, t]) => test(`図と結果が一致する（${T1}℃→${T2}℃）`, () => {
+  const r = T.convert({ L, alpha, T1, T2, p, t });
+  const b = T1v => T.band({ L20: r.L20, alpha, p, t, Tref: T1 }, T1v);
+  near(b(T2).mid - b(T1).mid, r.delta, 'mid');
+  near(b(T2).half, r.worst, 'half(T2)');
+  near(b(T1).half, r.et, 'half(T1)');
+  assert.ok(Math.abs(r.L2 - L - r.delta) <= L * 1e-14, `L2 − L: ${r.L2 - L} != ${r.delta}`);
+}));
 
 const bad = [
   [{ L: '', alpha: '23.8', T1: '20', T2: '20', p: '5', t: '0.5' }, 'L'],
