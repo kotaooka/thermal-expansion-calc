@@ -48,7 +48,7 @@
 ### 入れるもの
 
 - 計算すること：「測定値を20℃に換算」か「温度による寸法変化」
-- 材料：一覧から選ぶと線膨張係数が入ります（22種類。出典は下の表）。係数は直接書き換えることもできます
+- 材料：一覧から選ぶと線膨張係数が入ります（34種類。出典は下の表）。係数は直接書き換えることもできます
 - 寸法と温度：測定値（または元の寸法）と部品の温度。寸法変化では変えた後の温度も
 - ずれの見積もり：係数のばらつき（±%）と温度の誤差（±℃）
 - 図の温度範囲（既定は−20〜80℃）
@@ -97,10 +97,19 @@
 | PA66（レオナ 1300S 成形直後） | 80 | 記載なし | [旭化成](https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf) |
 | PC（ユーピロン S-3000R 流れ方向） | 65 | 記載なし | [三菱エンジニアリングプラスチックス](https://www.m-ep.co.jp/assets/document/product/pdf/en/emi-shielding1-properties.pdf) |
 | PEEK（VICTREX 450G 流れ方向） | 45 | 143℃より低い温度 | [Victrex](https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g) |
+| ABS（Terluran GP-22） | 95（資料は80〜110の幅。その中央） | 記載なし | [INEOS Styrolution](https://eshop.ineos-styrolution.com/Product/Terluran_TERLURAN-GP-22_SKU300600120827.html) |
+| PP ホモポリマー（TotalEnergies 3281 押出用） | 100 | 記載なし | [TotalEnergies](https://polymers.totalenergies.com/sites/g/files/wompnd5016/files/site_collection_documents/Technical%20Datasheets/3281-US.pdf) |
+| PMMA（パラペット G） | 60 | 記載なし | [クラレ](https://methacrylate.kuraray.com/content/dam/methacrylate/ja/documents/parapet_jp.pdf) 物性表1 |
+| PA6（UBE ナイロン 1013B） | 80 | 記載なし | [UBE](https://ube.com/ube/en/assets/images-en/pdf/nylon/1013B.pdf) |
+| PBT（トレコン 1401X06） | 94 | 記載なし | [東レ](https://www.plastics.toray/ja/technical/toraycon/tec_003.html) 表6 |
+| PPS（トレリナ A900 流れ方向） | 46（直角方向は49） | −40〜90℃ | [東レ](https://www.plastics.toray/ja/technical/torelina/tec_015.html) Table.6.2 |
+| PA66-GF30（Ultramid A3EG6）流れ方向 / 直角方向 | 28 / 88 | 23〜55℃ | [BASF](https://download.basf.com/p1/8a8082587fd4b608017fd6587a9757d9/en/ULTRAMID%253Csup%253E%25C2%25AE%253Csup%253E_A3EG6) |
+| PBT-GF30（ジュラネックス 3300）流れ方向 / 直角方向 | 20 / 110 | 23〜55℃ | [ダイセル](https://hpps.daicel.com/global/sfc/servlet.shepherd/document/download/069RB00001ePikgYAC) 表1-1（メーカーの社内の方法） |
+| PPS-GF40（ジュラファイド 1140A6）流れ方向 / 直角方向 | 10 / 50 | 23〜55℃ | [ダイセル](https://hpps.daicel.com/global/sfc/servlet.shepherd/document/download/069RB00001eMMK9YAO) 表1-1（メーカーの社内の方法） |
 
 A6061-T6 は、単位と温度範囲まで書かれたメーカーの資料を見つけられませんでした。UACJ の値を ×10⁻⁶/℃ として読んでいます。Kaiser Aluminum のデータシートの写し（20〜100℃で 23.6 ×10⁻⁶/K）とは合いますが、Kaiser の原本は確かめていません。
 
-炭素鋼（S45C・SS400）、ねずみ鋳鉄、A2017・A7075・ADC12、C3604、インバー、花こう岩、ABS・PPは、公式の資料で値を確かめられなかったので一覧に入れていません。使う材料の資料の値を「任意の値」として入れてください。
+炭素鋼（S45C・SS400）、ねずみ鋳鉄、A2017・A7075・ADC12、C3604、インバー、花こう岩、HDPE、PTFEは、公式の資料で値を確かめられなかったので一覧に入れていません。使う材料の資料の値を「任意の値」として入れてください。
 
 ## 使うときの注意
 
@@ -114,7 +123,7 @@ A6061-T6 は、単位と温度範囲まで書かれたメーカーの資料を�
 
 ## 計算の検証
 
-`node tests/test.js` で次を確かめています（122件合格）。
+`node tests/test.js` で次を確かめています（134件合格）。
 
 - **独立した実装との照合**：Python の `decimal`（50桁）で式を別に書いた実装（`tests/make_expected.py`）と、係数・寸法・温度・ずれの条件を変えた30組 × 2つの計算（20℃換算・寸法変化）の全部の値を照合。最大の相対差は 9.4×10⁻¹⁵ です
 - **公表された例題**：NIST の T. Doiron「Uncertainties Related to Thermal Expansion in Dimensional Metrology」（NCSLI 2006）の例題1（100 mm の鋼のリングゲージ、α = 12×10⁻⁶/℃、温度の幅 ±1℃ の矩形分布、20℃との差の平均 0.5℃）で、試験ゲージの温度による標準不確かさ 0.69 µm、係数による標準不確かさ 0.035 µm と一致（このツールでは、係数のばらつきを 0.7/12 = 5.83%、温度の誤差を 1/√3 ℃ として入れたとき）。これは温度と係数に対する感度の照合で、このツールの「最大」「二乗和」は論文の合成標準不確かさ（1.10 µm）とは別のものです
