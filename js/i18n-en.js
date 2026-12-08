@@ -82,7 +82,7 @@ window.I18N_EN = {
   "ずれの幅（最大）": "Error range (worst case)",
   "ずれの見積もり": "Error estimate",
   "りん青銅 CuSn6（C5191相当）": "Phosphor bronze CuSn6 (equivalent to C5191)",
-  "アルミナ 99%（京セラ AO479O）": "Alumina 99% (Kyocera AO479O)",
+  "アルミナ 99%（京セラ AO479O）": "Alumina 99 % (Kyocera AO479O)",
   "アルミニウム": "Aluminum",
   "クラレ「パラペット 総合カタログ」物性表1": "Kuraray, \"Parapet general catalog\", property table 1",
   "ゲージブロック": "Gauge blocks",
