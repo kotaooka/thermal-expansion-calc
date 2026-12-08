@@ -6,12 +6,16 @@
 <title>熱膨張・温度補正の計算ツール｜20℃換算・寸法変化・線膨張係数</title>
 <meta name="description" content="材料の線膨張係数と温度から、測定値を寸法の基準の温度20℃（JIS B 0680）のときの寸法に換算する。温度が変わったときの寸法変化、係数のばらつきと温度の誤差によるずれの幅、使う温度範囲での寸法の変化の図も出す。ステンレス・アルミニウム合金・銅などの線膨張係数を出典つきで選べる。">
 <link rel="canonical" href="https://kotaooka.github.io/thermal-expansion-calc/">
+<link rel="alternate" hreflang="ja" href="https://kotaooka.github.io/thermal-expansion-calc/">
+<link rel="alternate" hreflang="en" href="https://kotaooka.github.io/thermal-expansion-calc/en/">
+<link rel="alternate" hreflang="x-default" href="https://kotaooka.github.io/thermal-expansion-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="QC Workbench">
 <meta property="og:title" content="熱膨張・温度補正の計算ツール｜20℃換算・寸法変化・線膨張係数">
 <meta property="og:description" content="材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算する。温度による寸法変化と、係数のばらつき・温度の誤差によるずれの幅も出す。">
 <meta property="og:url" content="https://kotaooka.github.io/thermal-expansion-calc/">
 <meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://kotaooka.github.io/thermal-expansion-calc/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,6 +30,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "熱膨張計算機", "description": "材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算する。温度による寸法変化と、係数のばらつき・温度の誤差によるずれの幅も出す。", "url": "https://kotaooka.github.io/thermal-expansion-calc/", "inLanguage": "ja", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}}
+</script>
 <script>
   try { const t = localStorage.getItem("qc-workbench-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }
 </script>
@@ -76,7 +83,8 @@ header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border
 .brand .home { font-size: .78rem; color: var(--muted); text-decoration: none; margin-right: -6px; }
 .brand .home:hover { color: var(--accent); text-decoration: underline; }
 .brand .crumb { font-size: .78rem; color: var(--muted); margin-right: -6px; }
-.brand .theme { margin-left: auto; }
+.brand .acts { margin-left: auto; display: flex; gap: 8px; }
+.brand .lang { text-decoration: none; }
 .lead { margin: 0; color: var(--ink2); font-size: .88rem; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
 .panel { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -148,7 +156,7 @@ select { font-family: var(--f-ui); font-weight: 400; }
 <body>
 <header class="top"><div class="top-in"><div class="brand">
 <a class="home" href="https://kotaooka.github.io/qc-workbench/">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>熱膨張計算機</h1><span class="std">JIS B 0680 / 線膨張係数</span>
-<button class="btn theme" type="button" id="themeBtn">表示：自動</button></div></div></header>
+<span class="acts"><a class="btn lang" href="en/" hreflang="en" lang="en">English</a><button class="btn theme" type="button" id="themeBtn">表示：自動</button></span></div></div></header>
 <main class="wrap">
 <p class="lead">材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算します。温度が変わったときに寸法がいくつ変わるかも求めます。</p>
 
@@ -212,6 +220,7 @@ select { font-family: var(--f-ui); font-weight: 400; }
 </main>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="js/i18n.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/thermal.js"></script>
 <script src="js/app.js"></script>

@@ -43,12 +43,12 @@ def route_fonts(page):
 # ---- ここまで共通 ----
 
 
-def open_page(b, **ctx):
+def open_page(b, path='index.html', **ctx):
     pg = b.new_context(service_workers='block', **ctx).new_page()
     route_fonts(pg)
-    pg.goto(URL); pg.wait_for_load_state('networkidle')
-    ok = pg.evaluate("""async () => { await document.fonts.ready;
-        return [document.fonts.check("15px 'BIZ UDPGothic'", "熱膨張"), document.fonts.check("15px 'IBM Plex Mono'", "0.0720")]; }""")
+    pg.goto(URL.replace('index.html', path)); pg.wait_for_load_state('networkidle')
+    ok = pg.evaluate("""async (s) => { await document.fonts.ready;
+        return [document.fonts.check("15px 'BIZ UDPGothic'", s), document.fonts.check("15px 'IBM Plex Mono'", "0.0720")]; }""", 'Thermal' if path.startswith('en/') else '熱膨張')
     assert all(ok), f'フォント未読込: {ok}'
     pg.evaluate("localStorage.removeItem('thermal-expansion-calc-inputs')"); pg.reload(); pg.wait_for_load_state('networkidle')
     pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(300)
@@ -63,5 +63,11 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / 'change.png'), full_page=False)
     m = open_page(b, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='dark')
     m.screenshot(path=str(OUT / 'mobile.png'))
+    pg = open_page(b, 'en/index.html', viewport={'width': 1100, 'height': 1000}, color_scheme='light')
+    pg.screenshot(path=str(OUT / 'en-main.png'), full_page=False)
+    pg.click('#mode button[data-m="change"]'); pg.wait_for_timeout(200)
+    pg.screenshot(path=str(OUT / 'en-change.png'), full_page=False)
+    m = open_page(b, 'en/index.html', viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='dark')
+    m.screenshot(path=str(OUT / 'en-mobile.png'))
     b.close()
 print('docs/screenshots/ に保存しました')
