@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デザイン案：熱膨張計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<script>const q=new URLSearchParams(location.search).get("theme"); if(q) document.documentElement.dataset.theme=q;</script>
+<style>
+/* 字体・配色は QC Workbench の各ツールと共通（DESIGN.md）。レイアウト：左に入力、右に作図・グラフ・結果。狭い画面では縦に積む */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --ink: #15212c;
+  --ink2: #475563;
+  --muted: #74818e;
+  --line: #d5dce3;
+  --grid: #e4e9ee;
+  --accent: #1d5c96;
+  --accent-ink: #ffffff;
+  --accent-weak: #e1ebf5;
+  --ok: #17703a; --ok-weak: #e2f2e7;
+  --warn: #8a5300; --warn-weak: #f8ecd9;
+  --ng: #ad2a22; --ng-weak: #f8e4e2;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #8c5bd6;
+  --f-ui: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161b; --surface: #19212a; --ink: #e6ecf2; --ink2: #a9b5c1; --muted: #7d8996;
+    --line: #2b3641; --grid: #253039; --accent: #6ba6df; --accent-ink: #0d1620; --accent-weak: #1c2f43;
+    --ok: #57c483; --ok-weak: #163222; --warn: #e3a84e; --warn-weak: #36280f; --ng: #f07a70; --ng-weak: #3a1c1a;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #a07ae0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161b; --surface: #19212a; --ink: #e6ecf2; --ink2: #a9b5c1; --muted: #7d8996;
+  --line: #2b3641; --grid: #253039; --accent: #6ba6df; --accent-ink: #0d1620; --accent-weak: #1c2f43;
+  --ok: #57c483; --ok-weak: #163222; --warn: #e3a84e; --warn-weak: #36280f; --ng: #f07a70; --ng-weak: #3a1c1a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #a07ae0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.6; text-autospace: normal; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1120px; margin: 0 auto; padding: 12px 16px; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: .02em; }
+.brand .std { font-size: .78rem; color: var(--muted); }
+.brand .home { font-size: .78rem; color: var(--muted); text-decoration: none; margin-right: -6px; }
+.brand .home:hover { color: var(--accent); text-decoration: underline; }
+.brand .crumb { font-size: .78rem; color: var(--muted); margin-right: -6px; }
+.brand .theme { margin-left: auto; }
+.lead { margin: 0; color: var(--ink2); font-size: .88rem; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.panel { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .panel { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.box h2 { font-size: .95rem; margin: 0; }
+.hint { font-size: .8rem; color: var(--muted); margin: 0; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field label { font-size: .8rem; color: var(--ink2); }
+.field label b, .pts b { font-family: var(--f-num); color: var(--ink); font-weight: 500; }
+input[type="text"], select { width: 100%; font: 500 .95rem var(--f-num); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+input.bad { border-color: var(--ng); background: var(--ng-weak); }
+table.pts { border-collapse: collapse; width: 100%; font-size: .8rem; }
+table.pts th { font-weight: 400; color: var(--ink2); text-align: left; padding: 2px 6px 2px 0; }
+table.pts td { padding: 3px 0 3px 6px; width: 34%; }
+table.pts td input { padding: 5px 7px; font-size: .9rem; }
+table.pts th small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.3; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: .85rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
+.seg button { border: 0; background: var(--bg); color: var(--ink2); font: inherit; font-size: .85rem; padding: 6px 12px; cursor: pointer; }
+.seg.full { display: grid; grid-template-columns: 1fr 1fr; }
+.seg.full button { padding: 7px 8px; line-height: 1.35; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.msg { border-radius: 6px; padding: 8px 10px; font-size: .88rem; }
+.msg.err { background: var(--ng-weak); color: var(--ng); }
+.msg.warn { background: var(--warn-weak); color: var(--warn); }
+.msg.info { background: var(--accent-weak); color: var(--ink); }
+.msgs { display: flex; flex-direction: column; gap: 6px; }
+.sub { border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.figure { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.figure svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#mech svg { max-height: 380px; }
+.figure .hd { cursor: grab; }
+.figure.dragging, .figure.dragging .hd { cursor: grabbing; }
+#plot svg { cursor: ew-resize; }
+.slider { display: flex; flex-direction: column; gap: 6px; }
+.slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.readout div { background: var(--bg); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+.readout span { display: block; font-size: .72rem; color: var(--ink2); }
+.readout b { font: 500 1rem var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.readout small { font-size: .72rem; color: var(--muted); }
+table.res { border-collapse: collapse; width: 100%; font-size: .9rem; }
+table.res th { text-align: left; font-weight: 400; color: var(--ink2); padding: 5px 8px 5px 0; }
+table.res th small { display: block; color: var(--muted); font-size: .74rem; }
+table.res td { font-family: var(--f-num); font-variant-numeric: tabular-nums; padding: 5px 0; text-align: right; white-space: nowrap; }
+table.res td .u { color: var(--muted); font-size: .8rem; margin-left: 3px; }
+table.res tr + tr { border-top: 1px solid var(--grid); }
+.judge { display: inline-block; border-radius: 4px; padding: 0 6px; margin-left: 6px; font-family: var(--f-ui); font-size: .8rem; font-weight: 700; }
+.judge.ok { background: var(--ok-weak); color: var(--ok); }
+.judge.ng { background: var(--ng-weak); color: var(--ng); }
+.legend { display: flex; gap: 14px; font-size: .78rem; color: var(--ink2); flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 3px; margin-right: 5px; vertical-align: 3px; background: var(--c); }
+.legend span.dash::before { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
+footer { font-size: .78rem; color: var(--muted); }
+footer a { color: inherit; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 999px; font-size: .85rem; }
+
+/* 支援リンク（DESIGN.md 4章）：本文の文字色を引き継ぎ、印刷では隠す */
+.support a { color: inherit; white-space: nowrap; }
+@media print { footer { display: none !important; } }
+
+.verdict { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap: 12px 20px; align-items: end; }
+.kpi span { display: block; font-size: .75rem; color: var(--ink2); }
+.kpi b { font: 500 1.35rem var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi.main b { font-size: 1.7rem; color: var(--accent); }
+.kpi small { font-size: .78rem; color: var(--muted); margin-left: 3px; }
+@media (max-width: 760px) { .verdict { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .kpi.main { grid-column: 1 / -1; } .kpi b { font-size: 1.1rem; } .kpi.main b { font-size: 1.45rem; } }
+.mat { display: grid; grid-template-columns: minmax(0,1fr) 120px; gap: 10px 12px; }
+.src { font-size: .74rem; color: var(--muted); }
+.unit { font-size: .75rem; color: var(--muted); }
+select { font-family: var(--f-ui); font-weight: 400; }
+</style></head><body>
+<header class="top"><div class="top-in"><div class="brand">
+<a class="home" href="#">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>熱膨張計算機</h1><span class="std">JIS B 0680 / 線膨張係数</span>
+<button class="btn theme" type="button">表示：自動</button></div></div></header>
+<main class="wrap">
+<p class="lead">材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算します。温度が変わったときに寸法がいくつ変わるかも求めます。</p>
+
+<section class="box" aria-label="結果">
+  <div class="verdict">
+    <div class="kpi main"><span id="k1l">20℃に換算した寸法</span><b id="k1">149.98880</b><small>mm</small></div>
+    <div class="kpi"><span>補正量</span><b id="k2">−23.20</b><small>µm</small></div>
+    <div class="kpi"><span>ずれの幅（最大 / 二乗和）</span><b id="k3">±2.95 / ±2.13</b><small>µm</small></div>
+  </div>
+</section>
+
+<div class="panel">
+<div class="col">
+  <section class="box">
+    <h2>計算すること</h2>
+    <div class="seg full" role="group" id="mode"><button type="button" aria-pressed="true" data-m="20">測定値を20℃に換算</button><button type="button" aria-pressed="false" data-m="dt">温度による寸法変化</button></div>
+  </section>
+  <section class="box">
+    <h2>材料</h2>
+    <div class="mat">
+      <div class="field"><label for="m">材料</label><select id="m"><option>アルミニウム合金 A5052</option><option>炭素鋼 S45C</option><option>ステンレス鋼 SUS304</option><option>黄銅 C3604</option><option>POM（ポリアセタール）</option><option>任意の値</option></select></div>
+      <div class="field"><label for="a">線膨張係数 <span class="unit">×10⁻⁶/K</span></label><input id="a" type="text" value="23.8"></div>
+    </div>
+    <p class="src">出典：（材料ごとに資料名と温度範囲を出します）</p>
+  </section>
+  <section class="box">
+    <h2>寸法と温度</h2>
+    <div class="fields">
+      <div class="field"><label for="L" id="Ll">測定値 <span class="unit">mm</span></label><input id="L" type="text" value="150.012"></div>
+      <div class="field"><label for="T1" id="T1l">部品の温度 <span class="unit">℃</span></label><input id="T1" type="text" value="26.5"></div>
+      <div class="field" id="T2f" hidden><label for="T2">変えた後の温度 <span class="unit">℃</span></label><input id="T2" type="text" value="60"></div>
+    </div>
+  </section>
+  <section class="box">
+    <h2>ずれの見積もり</h2>
+    <div class="fields">
+      <div class="field"><label for="pa">係数のばらつき <span class="unit">±%</span></label><input id="pa" type="text" value="5"></div>
+      <div class="field"><label for="pt">温度の誤差 <span class="unit">±℃</span></label><input id="pt" type="text" value="0.5"></div>
+    </div>
+    <div class="row"><button class="btn" type="button">例を入れる</button><button class="btn" type="button">入力を消す</button><button class="btn" type="button">結果をコピー</button></div>
+  </section>
+</div>
+<div class="col">
+  <section class="box">
+    <div class="row" style="justify-content:space-between"><h2>温度と寸法の変化</h2>
+      <div class="row" style="gap:6px;font-size:.8rem;color:var(--ink2)">範囲 <input type="text" value="-20" style="width:64px"> 〜 <input type="text" value="80" style="width:64px"> ℃</div></div>
+    <div class="figure" id="plot"></div>
+    <div class="legend"><span style="--c:var(--accent)">寸法の変化（20℃の寸法から）</span><span style="--c:var(--accent-weak)">ずれの幅</span><span class="dash" style="--c:var(--s2)">部品の温度</span></div>
+  </section>
+  <section class="box">
+    <h2>計算の内訳</h2>
+    <table class="res">
+      <tr><th>温度差<small>部品の温度 − 20℃</small></th><td>6.50<span class="u">K</span></td></tr>
+      <tr><th>伸び（20℃から）<small>L₂₀ × α × ΔT</small></th><td>23.20<span class="u">µm</span></td></tr>
+      <tr><th>20℃に換算した寸法<small>L / (1 + α × ΔT)</small></th><td>149.98880<span class="u">mm</span></td></tr>
+      <tr><th>係数のばらつきによるずれ<small>伸び × 5%</small></th><td>±1.16<span class="u">µm</span></td></tr>
+      <tr><th>温度の誤差によるずれ<small>L × α × 0.5℃</small></th><td>±1.79<span class="u">µm</span></td></tr>
+      <tr><th>1℃あたりの変化</th><td>3.57<span class="u">µm/℃</span></td></tr>
+    </table>
+    <div class="msg info">鋼の測定器で測ったときは、測定器も伸びています。このツールは部品の膨張だけを補正するので、測定器と部品の温度が同じで材料も近いときは、補正しすぎになります。</div>
+  </section>
+</div>
+</div>
+<footer><a href="#">GitHub</a> ・ MIT License<span class="support"> ・ <a href="#"><span aria-hidden="true">☕</span> 開発を応援する（Buy Me a Coffee）</a></span></footer>
+</main>
+<script>
+const L20=149.98880, a=23.8e-6, Tm=26.5, pa=.05, pt=.5, Tlo=-20, Thi=80;
+const W=640,H=300,ml=56,mr=16,mt=16,mb=36;
+const dl=T=>L20*a*(T-20)*1000;
+const ymin=dl(Tlo)*1.1, ymax=dl(Thi)*1.1;
+const x=T=>ml+(T-Tlo)/(Thi-Tlo)*(W-ml-mr), y=v=>mt+(ymax-v)/(ymax-ymin)*(H-mt-mb);
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="温度と寸法の変化">`;
+for(let T=Tlo;T<=Thi;T+=20){s+=`<line x1="${x(T)}" x2="${x(T)}" y1="${mt}" y2="${H-mb}" stroke="var(--grid)"/><text x="${x(T)}" y="${H-mb+18}" font-size="11" text-anchor="middle" fill="var(--muted)" font-family="var(--f-num)">${T}</text>`;}
+for(let v=-150;v<=150;v+=50){if(v<ymin||v>ymax)continue;s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="var(--f-num)">${v}</text>`;}
+s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+const band=T=>Math.abs(dl(T))*pa+L20*a*pt*1000;
+let up=[],dn=[];for(let T=Tlo;T<=Thi;T+=1){up.push(`${x(T)},${y(dl(T)+band(T))}`);dn.unshift(`${x(T)},${y(dl(T)-band(T))}`);}
+s+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--accent-weak)"/>`;
+s+=`<line x1="${x(Tlo)}" y1="${y(dl(Tlo))}" x2="${x(Thi)}" y2="${y(dl(Thi))}" stroke="var(--accent)" stroke-width="2.5"/>`;
+s+=`<line x1="${x(20)}" x2="${x(20)}" y1="${mt}" y2="${H-mb}" stroke="var(--ink2)" stroke-dasharray="2 3"/><text x="${x(20)+4}" y="${mt+12}" font-size="11" fill="var(--ink2)">20℃</text>`;
+s+=`<line x1="${x(Tm)}" x2="${x(Tm)}" y1="${mt}" y2="${H-mb}" stroke="var(--s2)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+s+=`<circle cx="${x(Tm)}" cy="${y(dl(Tm))}" r="5" fill="var(--s2)"/><text x="${x(Tm)+10}" y="${y(dl(Tm))+20}" font-size="12" fill="var(--ink)" font-family="var(--f-num)">26.5℃  +23.2 µm</text>`;
+s+=`<text x="${(W+ml)/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink2)">温度（℃）</text><text x="14" y="${(H-mb)/2}" font-size="11" fill="var(--ink2)" transform="rotate(-90 14 ${(H-mb)/2})" text-anchor="middle">変化（µm）</text></svg>`;
+document.getElementById('plot').innerHTML=s;
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(c=>c.setAttribute('aria-pressed',c===b));const dt=b.dataset.m==='dt';document.getElementById('T2f').hidden=!dt;document.getElementById('Ll').firstChild.textContent=dt?'元の寸法 ':'測定値 ';document.getElementById('T1l').firstChild.textContent=dt?'元の温度 ':'部品の温度 ';document.getElementById('k1l').textContent=dt?'60℃のときの寸法':'20℃に換算した寸法';});
+</script>
+</body></html>

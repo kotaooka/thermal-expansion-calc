@@ -1,0 +1,139 @@
+const assert = require('assert');
+const path = require('path');
+const T = require('../js/thermal.js');
+const M = require('../js/materials.js');
+const expected = require('./expected.json');
+
+let passed = 0;
+let maxRel = 0;
+const fails = [];
+function test(name, fn) {
+  try { fn(); passed++; } catch (e) { fails.push(`${name}: ${e.message}`); }
+}
+function near(actual, want, what) {
+  const scale = Math.max(Math.abs(want), 1e-9);
+  const rel = Math.abs(actual - want) / scale;
+  if (Math.abs(want) > 1e-9) maxRel = Math.max(maxRel, rel);
+  if (!(rel <= 1e-12)) throw new Error(`${what}: ${actual} != ${want} (rel ${rel})`);
+}
+
+expected.forEach((c, i) => {
+  const x = c.in;
+  test(`20℃換算 #${i}`, () => {
+    const r = T.toTwenty({ L: x.L, alpha: x.alpha, T: x.T1, p: x.p, t: x.t });
+    for (const k of Object.keys(c.to20)) near(r[k], c.to20[k], `to20.${k}`);
+  });
+  test(`寸法変化 #${i}`, () => {
+    const r = T.change({ L: x.L, alpha: x.alpha, T1: x.T1, T2: x.T2, p: x.p, t: x.t });
+    for (const k of Object.keys(c.change)) near(r[k], c.change[k], `change.${k}`);
+  });
+});
+
+test('20℃ では補正量 0', () => {
+  const r = T.toTwenty({ L: 123.456, alpha: 11.5, T: 20, p: 5, t: 0 });
+  assert.strictEqual(r.corr, 0);
+  assert.strictEqual(r.L20, 123.456);
+});
+test('T1 = T2 では変化量 0', () => {
+  const r = T.change({ L: 50, alpha: 23.6, T1: 31.2, T2: 31.2, p: 5, t: 0.5 });
+  assert.ok(Math.abs(r.delta) < 1e-15);
+});
+test('換算して戻すと元の値', () => {
+  const a = T.change({ L: 87.65, alpha: 17.3, T1: 27, T2: 20, p: 0, t: 0 });
+  const b = T.change({ L: a.L2, alpha: 17.3, T1: 20, T2: 27, p: 0, t: 0 });
+  assert.ok(Math.abs(b.L2 - 87.65) < 1e-12);
+  assert.ok(Math.abs(a.L2 - T.toTwenty({ L: 87.65, alpha: 17.3, T: 27, p: 0, t: 0 }).L20) < 1e-12);
+});
+test('NIST（Doiron 2006）例題1の試験ゲージの温度と係数による標準不確かさ', () => {
+  const r = T.toTwenty({ L: 100, alpha: 12, T: 20.5, p: 100 * 0.7 / 12, t: 1 / Math.sqrt(3) });
+  const et = Math.round(r.et * 1e3 * 100) / 100;
+  const ea = Math.round(r.ea * 1e3 * 1000) / 1000;
+  assert.strictEqual(et, 0.69, `温度 ${r.et * 1e3} µm`);
+  assert.strictEqual(ea, 0.035, `係数 ${r.ea * 1e3} µm`);
+});
+test('グラフの帯は 20℃ で温度の誤差の分だけ', () => {
+  const b = T.band({ L20: 100, alpha: 10, p: 5, t: 0.5, k: 1 }, 20);
+  assert.ok(Math.abs(b.mid) < 1e-15);
+  assert.ok(Math.abs(b.half - 100 * 10e-6 * 0.5) < 1e-15);
+});
+
+const bad = [
+  [{ L: '', alpha: '23.8', T1: '20', p: '5', t: '0.5' }, 'L'],
+  [{ L: 'abc', alpha: '23.8', T1: '20', p: '5', t: '0.5' }, 'L'],
+  [{ L: '0', alpha: '23.8', T1: '20', p: '5', t: '0.5' }, 'L'],
+  [{ L: '-1', alpha: '23.8', T1: '20', p: '5', t: '0.5' }, 'L'],
+  [{ L: '10', alpha: '0', T1: '20', p: '5', t: '0.5' }, 'alpha'],
+  [{ L: '10', alpha: '-3', T1: '20', p: '5', t: '0.5' }, 'alpha'],
+  [{ L: '10', alpha: '23.8', T1: '-300', p: '5', t: '0.5' }, 'T1'],
+  [{ L: '10', alpha: '23.8', T1: '20', p: '-1', t: '0.5' }, 'p'],
+  [{ L: '10', alpha: '23.8', T1: '20', p: '5', t: '-0.1' }, 't'],
+];
+bad.forEach(([inp, field], i) => test(`不正な入力 #${i}`, () => {
+  const v = T.validate(inp, 'to20');
+  assert.strictEqual(v.ok, false);
+  assert.ok(v.errors[field], `${field} に理由がない`);
+}));
+test('寸法変化では変えた後の温度も見る', () => {
+  const v = T.validate({ L: '10', alpha: '23.8', T1: '20', T2: '', p: '5', t: '0.5' }, 'change');
+  assert.strictEqual(v.ok, false);
+  assert.ok(v.errors.T2);
+});
+test('範囲の下限 ≥ 上限は不正', () => {
+  const v = T.validateRange('80', '-20');
+  assert.strictEqual(v.ok, false);
+});
+const ok = { L: '10', alpha: '23.8', T1: '20', T2: '30', p: '5', t: '0.5' };
+[
+  ['コンマは小数点として読まない', { L: '150,012' }, 'L'],
+  ['全角のコンマも読まない', { p: '0，5' }, 'p'],
+  ['係数は1000未満', { alpha: '1000' }, 'alpha'],
+  ['温度は10000℃未満', { T1: '10000' }, 'T1'],
+  ['変えた後の温度も10000℃未満', { T2: '1e5' }, 'T2'],
+  ['大きすぎて計算できない数値', { L: '1e400' }, 'L'],
+  ['寸法は1000000 mm未満', { L: '1e6' }, 'L'],
+].forEach(([name, patch, field]) => test(name, () => {
+  const v = T.validate(Object.assign({}, ok, patch), 'change');
+  assert.strictEqual(v.ok, false);
+  assert.ok(v.errors[field], `${field} に理由がない`);
+}));
+test('上限ぎりぎりの値は通る', () => {
+  const v = T.validate(Object.assign({}, ok, { L: '999999', alpha: '999', T1: '9999', T2: '-273' }), 'change');
+  assert.strictEqual(v.ok, true);
+});
+[['1e20', '100000000000000020000'], ['-20', '10000'], ['20', '20.001']].forEach(([lo, hi]) => test(`範囲 ${lo}〜${hi} は不正`, () => {
+  assert.strictEqual(T.validateRange(lo, hi).ok, false);
+}));
+test('範囲 -20〜9999 は通る', () => {
+  assert.strictEqual(T.validateRange('-20', '9999').ok, true);
+});
+test('全角の数字・マイナスを読める', () => {
+  const v = T.validate({ L: '１５０．０１２', alpha: '23.8', T1: '−5', p: '5', t: '0.5' }, 'to20');
+  assert.strictEqual(v.ok, true);
+  assert.strictEqual(v.values.L, 150.012);
+  assert.strictEqual(v.values.T1, -5);
+});
+
+
+M.MATERIALS.forEach(m => test(`材料 ${m.id}`, () => {
+  assert.ok(m.name && m.group, '名前');
+  assert.ok(m.alpha > 0 && m.alpha < 300, '係数');
+  assert.ok(m.src && m.src.title && /^https?:\/\//.test(m.src.url) && m.src.range, '出典');
+}));
+const SOURCE_ALPHA = {
+  sus304: 17.3, sus316: 16.0, sus410: 9.9, sus430: 10.4, dc11: 10.6, dc53: 11.5,
+  'gb-steel': 10.8, 'gb-carbide': 5.5, 'gb-cera': 9.3, a1100: 23.6, a5052: 23.8, a6061: 23.6,
+  c1100: 17.7, c2600: 19.9, cusn6: 18.5, ti: 8.4, alumina: 7.2, quartz: 0.55,
+  pom: 100, pa66: 80, pc: 65, peek: 45,
+};
+test('材料の係数が出典の値と一致する', () => {
+  assert.deepStrictEqual(Object.keys(SOURCE_ALPHA).sort(), M.MATERIALS.map(m => m.id).sort());
+  M.MATERIALS.forEach(m => assert.strictEqual(m.alpha, SOURCE_ALPHA[m.id], m.id));
+});
+test('材料の id は重ならない', () => {
+  const ids = M.MATERIALS.map(m => m.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+});
+
+const total = passed + fails.length;
+console.log(`${passed}/${total} 合格（独立した実装との照合 ${expected.length} 組 × 2、最大の相対差 ${maxRel.toExponential(2)}、材料 ${M.MATERIALS.length} 件）`);
+if (fails.length) { fails.forEach(f => console.log('✕ ' + f)); process.exit(1); }
