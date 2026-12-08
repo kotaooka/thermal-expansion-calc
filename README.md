@@ -82,7 +82,10 @@
 | SUS304 / SUS316 / SUS410 / SUS430 | 17.3 / 16.0 / 9.9 / 10.4 | 0〜100℃の平均 | [ステンレス協会](https://www.jssa.gr.jp/contents/faq-article/q6/) 表1 |
 | DC11（SKD11相当）/ DC53、焼入れ焼戻し | 10.6 / 11.5 | 20〜100℃ | [大同特殊鋼 SD2310](https://www.daido.co.jp/common/pdf/pages/products/tool/sd2310_cold_en.pdf) |
 | ゲージブロック 鋼 / 超硬 / セラミック | 10.8±0.5 / 5.5±1.0 / 9.3±0.5 | 記載なし | [Mitutoyo カタログ E章](https://www.mitutoyo.com/webfoo/wp-content/uploads/E_section.pdf) |
-| A1100-H24 / A5052-H34 / A6061-T6 / C1100-O | 23.6 / 23.8 / 23.6 / 17.7 | 記載なし（単位も記載なし） | [UACJ](https://uaac.uacj-group.com/product12/) |
+| A1100-H18 | 23.6 | 20℃ | [日本アルミニウム協会](https://www.aluminum.or.jp/aluminumtoha/pdf/AboutAluminum.pdf) 物理的性質の表 |
+| A5052-H34 | 23.8 | 記載なし | [堺アルミ](https://www.sakaial.co.jp/products/0004/) 特性比較の表 |
+| A6061-T6 | 23.6 | 記載なし（単位も記載なし） | [UACJ](https://uaac.uacj-group.com/product12/) |
+| C1100（タフピッチ銅） | 17.7 | 20〜300℃ | [Aurubis](https://aurubis.com/dam/jcr:46190e64-c82a-4f86-b990-a0870243bbe8/PNA%20211_Cu-ETP_C11000-E.N-%5BRP%5D.pdf) |
 | C2600（黄銅） | 19.9 | 293〜573 Kの平均 | [三菱マテリアル](https://www.mitsubishi-copper.com/en/products/materials/brass/) |
 | りん青銅 CuSn6（C5191相当） | 18.5 | 20〜300℃ | [Aurubis](https://www.aurubis.com/dam/jcr:6eaf4a8d-ba49-4d2b-ae4f-72c36374a8fa/PNA%20282_CuSn6_C51900-EN.pdf) |
 | チタン（グレードの記載なし） | 8.4 | 記載なし | [大同特殊鋼](https://www.daido.co.jp/en/products/titanium/properties/index.html) |
@@ -92,6 +95,8 @@
 | PA66（レオナ 1300S 成形直後） | 80 | 記載なし | [旭化成](https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf) |
 | PC（ユーピロン S-3000R 流れ方向） | 65 | 記載なし | [三菱エンジニアリングプラスチックス](https://www.m-ep.co.jp/assets/document/product/pdf/en/emi-shielding1-properties.pdf) |
 | PEEK（VICTREX 450G 流れ方向） | 45 | 143℃より低い温度 | [Victrex](https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g) |
+
+A6061-T6 は、単位と温度範囲まで書かれたメーカーの資料を見つけられませんでした。UACJ の値を ×10⁻⁶/℃ として読んでいます。Kaiser Aluminum のデータシートの写し（20〜100℃で 23.6 ×10⁻⁶/K）とは合いますが、Kaiser の原本は確かめていません。
 
 炭素鋼（S45C・SS400）、ねずみ鋳鉄、A2017・A7075・ADC12、C3604、インバー、花こう岩、ABS・PPは、公式の資料で値を確かめられなかったので一覧に入れていません。使う材料の資料の値を「任意の値」として入れてください。
 
