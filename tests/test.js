@@ -44,6 +44,13 @@ test('換算して戻すと元の値', () => {
   assert.ok(Math.abs(b.L2 - 87.65) < 1e-12);
   assert.ok(Math.abs(a.L2 - T.toTwenty({ L: 87.65, alpha: 17.3, T: 27, p: 0, t: 0 }).L20) < 1e-12);
 });
+test('NIST（Doiron 2006）例題1の試験ゲージの温度と係数による標準不確かさ', () => {
+  const r = T.toTwenty({ L: 100, alpha: 12, T: 20.5, p: 100 * 0.7 / 12, t: 1 / Math.sqrt(3) });
+  const et = Math.round(r.et * 1e3 * 100) / 100;
+  const ea = Math.round(r.ea * 1e3 * 1000) / 1000;
+  assert.strictEqual(et, 0.69, `温度 ${r.et * 1e3} µm`);
+  assert.strictEqual(ea, 0.035, `係数 ${r.ea * 1e3} µm`);
+});
 test('グラフの帯は 20℃ で温度の誤差の分だけ', () => {
   const b = T.band({ L20: 100, alpha: 10, p: 5, t: 0.5, k: 1 }, 20);
   assert.ok(Math.abs(b.mid) < 1e-15);
