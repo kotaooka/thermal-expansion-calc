@@ -4,8 +4,8 @@
 
 <h1>Thermal Expansion Calculator (thermal-expansion-calc)</h1>
 
-<p><b>A web tool that converts a measured length to its size at 20 °C from the material's coefficient of thermal expansion (CTE) and the temperature.</b><br>
-It also computes the dimension change between two temperatures and the error range from coefficient uncertainty and temperature error, and plots the change over the temperature range you use.</p>
+<p><b>A web tool that gives the size of a part at the temperature you want from its measured length and temperature.</b><br>
+The target temperature defaults to 20 °C, so as is it converts a measured value to 20 °C. It also computes the error range from coefficient uncertainty and temperature error, and plots the change over the temperature range you use.</p>
 
 <p>
 <a href="https://kotaooka.github.io/thermal-expansion-calc/en/"><b>Open the web app</b></a> ·
@@ -34,7 +34,7 @@ It also computes the dimension change between two temperatures and the error ran
 - Once opened, it **works offline**. You can also add it to your phone or PC as an app.
 
 <p>
-<img src="docs/screenshots/en-change.png" width="560" alt="Change with temperature mode">
+<img src="docs/screenshots/en-change.png" width="560" alt="Screen with the target temperature set to 60 °C">
 <img src="docs/screenshots/en-mobile.png" width="220" alt="Phone screen (dark)">
 </p>
 
@@ -46,18 +46,17 @@ The standard reference temperature for dimensions is 20 °C (ISO 1, JIS B 0680).
 
 ### Inputs
 
-- Calculation: "Convert to 20 °C" or "Change with temperature"
 - Material: pick one from the list to fill in its CTE (34 materials; sources in the table below). You can also type the coefficient directly
-- Dimension and temperature: the measured value (or the original dimension) and the part temperature; for a dimension change, also the new temperature
+- Dimension and temperature: the measured length, the part temperature and the target temperature (default 20 °C; the Set to 20 °C button brings it back)
 - Error estimate: coefficient uncertainty (±%) and temperature error (±°C)
 - Chart temperature range (default −20 to 80 °C)
 
 ### Outputs
 
-- The size at 20 °C and the correction (for a dimension change, the new dimension and the change)
+- The size at the target temperature and the change from the measured length (at 20 °C, these are the size at 20 °C and the correction)
 - Error range: the sum (worst case) and the root sum of squares (RSS) of the error from coefficient uncertainty and the error from temperature error
-- Chart of dimension change versus temperature: the change line, the error band, and lines at 20 °C and at the entered temperature
-- Breakdown: temperature difference, expansion, converted size, each error, and change per 1 °C
+- Chart of dimension change versus temperature: the change from the measured length, the error band, and lines at the part temperature and the target temperature
+- Breakdown: temperature difference, change, size at 20 °C, size at the target temperature, each error, and change per 1 °C
 - Notes: the measuring instrument's expansion is not corrected, temperatures far from 20 °C, and how plastic coefficients behave
 - Copy results (tab-separated, ready to paste into Excel)
 
@@ -67,11 +66,11 @@ The coefficient of linear thermal expansion α is referenced to the size at 20 �
 
 | Calculation | Formula |
 |---|---|
-| Size at 20 °C | L₂₀ = L ÷ (1 + α × (T − 20)) |
-| Correction | L₂₀ − L = −L × α(T − 20) ÷ (1 + α(T − 20)) |
-| Dimension change | L₂ = L₂₀ × (1 + α × (T₂ − 20)), change = L₂₀ × α × (T₂ − T₁) |
-| Error from coefficient uncertainty | \|correction (change)\| × p ÷ 100 (p is ±%) |
-| Error from temperature error | L₂₀ × α × t (t is ±°C). For a dimension change, both temperatures are assumed to have the error, so it is multiplied by √2 |
+| Size at 20 °C | L₂₀ = L ÷ (1 + α × (T₁ − 20)) (L is the measured length, T₁ the part temperature) |
+| Size at the target temperature T₂ | L₂ = L₂₀ × (1 + α × (T₂ − 20)); L₂ = L₂₀ when T₂ = 20 °C |
+| Change | L₂ − L = L₂₀ × α × (T₂ − T₁); the correction to 20 °C when T₂ = 20 °C |
+| Error from coefficient uncertainty | \|change\| × p ÷ 100 (p is ±%) |
+| Error from temperature error | L₂₀ × α × t (t is ±°C). The error applies only to the measured part temperature; the target temperature is a value you choose, so it has no error |
 | Error range | worst case = sum of the two, RSS = √(sum of the squares of the two) |
 
 ### Materials and sources
@@ -122,11 +121,11 @@ Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, g
 
 ## Verification
 
-`node tests/test.js` checks the following (134 tests pass).
+`node tests/test.js` checks the following (135 tests pass).
 
-- **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases × 2 calculations (conversion to 20 °C and dimension change), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
+- **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases (conversion to the target temperature, and conversion to 20 °C with the target temperature set to 20 °C), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
 - **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83% and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)
-- **Properties**: the correction is 0 at 20 °C, the change is 0 when the two temperatures are equal, and converting and converting back returns the original value
+- **Properties**: the change is 0 when the part temperature and the target temperature are equal, converting and converting back returns the original value, and the error from temperature error does not depend on the target temperature
 - **Invalid input**: empty, text, commas, dimensions and coefficients of 0 or less, dimensions of 1,000,000 mm or more, coefficients of 1000×10⁻⁶/K or more, temperatures of −273.15 °C or less or 10,000 °C or more, numbers too large, negative uncertainty, and invalid chart ranges show the reason at the field and do not calculate
 - **Material list**: every material has a coefficient, source title, URL and temperature range, and ids do not repeat. The coefficients were checked one by one against the sources, copied into the tests, and compared with the list
 - **English version**: every Japanese string on the page and in the scripts has a translation, the generated English page is in sync with the Japanese page, no Japanese is left in the English page, and the placeholders match

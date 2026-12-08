@@ -53,12 +53,12 @@ def main():
         L20, corr = to20(L, a, T1)
         s20 = spread(corr, L20, a, p, t, D(1))
         c20, L2, dL = change(L, a, T1, T2)
-        sdt = spread(dL, c20, a, p, t, D(2).sqrt())
+        sdt = spread(dL, c20, a, p, t, D(1))
         out.append({
             'in': {'L': float(Ls), 'alpha': float(as_), 'T1': float(T1s), 'T2': float(T2s), 'p': float(ps), 't': float(ts)},
             'to20': {'L20': float(L20), 'corr': float(corr), 'perK': float(L20 * a),
                      'ea': float(s20[0]), 'et': float(s20[1]), 'worst': float(s20[2]), 'rss': float(s20[3])},
-            'change': {'L20': float(c20), 'L2': float(L2), 'delta': float(dL), 'perK': float(c20 * a),
+            'convert': {'L20': float(c20), 'L2': float(L2), 'delta': float(dL), 'perK': float(c20 * a),
                        'ea': float(sdt[0]), 'et': float(sdt[1]), 'worst': float(sdt[2]), 'rss': float(sdt[3])},
         })
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

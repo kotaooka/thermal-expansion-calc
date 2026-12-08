@@ -16,13 +16,17 @@
   const FIELDS = ['alpha', 'L', 'T1', 'T2', 'p', 't', 'lo', 'hi'];
   const EXAMPLE_MAT = ['a5052', 'sus304'].find(byId) || (MATS[0] && MATS[0].id) || CUSTOM;
   const example = () => ({
-    mode: 'to20', mat: EXAMPLE_MAT, alpha: EXAMPLE_MAT === CUSTOM ? '23.8' : String(byId(EXAMPLE_MAT).alpha),
-    L: '150.012', T1: '26.5', T2: '60', p: '5', t: '0.5', lo: '-20', hi: '80',
+    mat: EXAMPLE_MAT, alpha: EXAMPLE_MAT === CUSTOM ? '23.8' : String(byId(EXAMPLE_MAT).alpha),
+    L: '150.012', T1: '26.5', T2: '20', p: '5', t: '0.5', lo: '-20', hi: '80',
   });
-  const blank = () => ({ mode: 'to20', mat: CUSTOM, alpha: '', L: '', T1: '', T2: '', p: '0', t: '0', lo: '-20', hi: '80' });
+  const blank = () => ({ mat: CUSTOM, alpha: '', L: '', T1: '', T2: '20', p: '0', t: '0', lo: '-20', hi: '80' });
 
-  let st = Object.assign(example(), store.get() || {});
-  if (st.mode !== 'to20' && st.mode !== 'change') st.mode = 'to20';
+  const saved = store.get() || {};
+  if ('mode' in saved) {
+    if (saved.mode !== 'change') saved.T2 = '20';
+    delete saved.mode;
+  }
+  let st = Object.assign(example(), saved);
   if (st.mat !== CUSTOM && (!byId(st.mat) || Thermal.parseNum(st.alpha) !== byId(st.mat).alpha)) st.mat = CUSTOM;
 
   const sel = $('mat');
@@ -60,15 +64,10 @@
   }
 
   function render() {
-    const mode = st.mode;
-    document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
-    const ch = mode === 'change';
-    $('T2-f').hidden = !ch;
-    $('L-l').firstChild.textContent = (ch ? t('元の寸法') : t('測定値')) + ' ';
-    $('T1-l').firstChild.textContent = (ch ? t('元の温度') : t('部品の温度')) + ' ';
+    $('to20').hidden = Thermal.parseNum(st.T2) === Thermal.REF;
     showSource();
 
-    const v = Thermal.validate({ L: st.L, alpha: st.alpha, T1: st.T1, T2: st.T2, p: st.p, t: st.t }, mode);
+    const v = Thermal.validate({ L: st.L, alpha: st.alpha, T1: st.T1, T2: st.T2, p: st.p, t: st.t });
     ['L', 'alpha', 'T1', 'T2', 'p', 't'].forEach(k => {
       const e = v.errors[k];
       $(k).classList.toggle('bad', !!e);
@@ -78,6 +77,8 @@
     const rg = Thermal.validateRange(st.lo, st.hi);
     ['lo', 'hi'].forEach(k => { $(k).classList.toggle('bad', !rg.ok); $(k).setAttribute('aria-invalid', String(!rg.ok)); });
 
+    const T2v = Thermal.parseNum(st.T2);
+    $('k1l').textContent = v.errors.T2 || !Number.isFinite(T2v) ? t('求めたい温度のときの寸法') : t('{0}℃のときの寸法', fmtT(T2v));
     if (!v.ok) {
       $('k1').textContent = '—'; $('k2').textContent = '—'; $('k3').textContent = '—';
       $('kpis').classList.add('off');
@@ -87,9 +88,8 @@
       return;
     }
     const x = v.values;
-    const r = ch ? Thermal.change({ L: x.L, alpha: x.alpha, T1: x.T1, T2: x.T2, p: x.p, t: x.t })
-      : Thermal.toTwenty({ L: x.L, alpha: x.alpha, T: x.T1, p: x.p, t: x.t });
-    if (![r.L20, r.perK, r.worst, r.rss, ch ? r.delta : r.corr].every(Number.isFinite)) {
+    const r = Thermal.convert({ L: x.L, alpha: x.alpha, T1: x.T1, T2: x.T2, p: x.p, t: x.t });
+    if (![r.L20, r.L2, r.perK, r.worst, r.rss, r.delta].every(Number.isFinite)) {
       $('k1').textContent = '—'; $('k2').textContent = '—'; $('k3').textContent = '—';
       $('kpis').classList.add('off');
       $('msgs').innerHTML = `<div class="msg err">${esc(t('値が大きすぎて計算できません。寸法を小さくしてください。'))}</div>`;
@@ -98,30 +98,23 @@
       return;
     }
     $('kpis').classList.remove('off');
-    const main = ch ? r.L2 : r.L20;
-    const diff = ch ? r.delta : r.corr;
-    $('k1l').textContent = ch ? t('{0}℃のときの寸法', fmtT(x.T2)) : t('20℃に換算した寸法');
-    $('k2l').textContent = ch ? t('変化量') : t('補正量');
-    $('k1').textContent = fmt(main, 5);
-    $('k2').textContent = sgn(um(diff), 2);
+    $('k1').textContent = fmt(r.L2, 5);
+    $('k2').textContent = sgn(um(r.delta), 2);
     $('k3').textContent = `±${fmt(um(r.worst), 2)} / ±${fmt(um(r.rss), 2)}`;
 
     const rows = [];
     const add = (name, sub, val, unit) => rows.push({ name, sub, val, unit: t(unit) });
-    if (ch) {
-      add(t('温度差'), t('変えた後の温度 − 元の温度'), fmt(r.dT, 2), 'K');
-      add(t('20℃のときの寸法'), 'L₁ ÷ (1 + α × (T₁ − 20))', fmt(r.L20, 5), 'mm');
-      add(t('変化量'), 'L₂₀ × α × (T₂ − T₁)', sgn(um(r.delta), 2), 'µm');
-      add(t('{0}℃のときの寸法', fmtT(x.T2)), 'L₂₀ × (1 + α × (T₂ − 20))', fmt(r.L2, 5), 'mm');
-      add(t('係数のばらつきによるずれ'), t('|変化量| × {0}%', fmtT(x.p)), '±' + fmt(um(r.ea), 2), 'µm');
-      add(t('温度の誤差によるずれ'), t('L₂₀ × α × {0}℃ × √2（2つの温度）', fmtT(x.t)), '±' + fmt(um(r.et), 2), 'µm');
+    const at20 = x.T2 === Thermal.REF;
+    add(t('温度差'), t('求めたい温度 − 部品の温度'), fmt(r.dT, 2), 'K');
+    add(t('変化量'), 'L₂₀ × α × (T₂ − T₁)', sgn(um(r.delta), 2), 'µm');
+    if (at20) {
+      add(t('20℃のときの寸法'), 'L ÷ (1 + α × (T₁ − 20))', fmt(r.L2, 5), 'mm');
     } else {
-      add(t('温度差'), t('部品の温度 − 20℃'), fmt(r.dT, 2), 'K');
-      add(t('20℃からの伸び'), t('測定値 − 20℃の寸法'), sgn(um(-r.corr), 2), 'µm');
-      add(t('20℃に換算した寸法'), 'L ÷ (1 + α × (T − 20))', fmt(r.L20, 5), 'mm');
-      add(t('係数のばらつきによるずれ'), t('|補正量| × {0}%', fmtT(x.p)), '±' + fmt(um(r.ea), 2), 'µm');
-      add(t('温度の誤差によるずれ'), t('L₂₀ × α × {0}℃', fmtT(x.t)), '±' + fmt(um(r.et), 2), 'µm');
+      add(t('20℃のときの寸法'), 'L ÷ (1 + α × (T₁ − 20))', fmt(r.L20, 5), 'mm');
+      add(t('{0}℃のときの寸法', fmtT(x.T2)), 'L₂₀ × (1 + α × (T₂ − 20))', fmt(r.L2, 5), 'mm');
     }
+    add(t('係数のばらつきによるずれ'), t('|変化量| × {0}%', fmtT(x.p)), '±' + fmt(um(r.ea), 2), 'µm');
+    add(t('温度の誤差によるずれ'), t('L₂₀ × α × {0}℃（部品の温度の誤差）', fmtT(x.t)), '±' + fmt(um(r.et), 2), 'µm');
     add(t('ずれの幅（最大）'), t('2つのずれの和'), '±' + fmt(um(r.worst), 2), 'µm');
     add(t('ずれの幅（二乗和）'), t('√（2つのずれの二乗の和）'), '±' + fmt(um(r.rss), 2), 'µm');
     add(t('1℃あたりの変化'), 'L₂₀ × α', fmt(um(r.perK), 3), 'µm/℃');
@@ -130,19 +123,18 @@
 
     const notes = [];
     const m = byId(st.mat);
-    const temps = ch ? [x.T1, x.T2] : [x.T1];
-    if (!ch) notes.push(['info', t('部品の膨張だけを補正しています。測定器（ノギス・マイクロメータ・ゲージ）も部品と同じ温度で、材料の膨張が近いときは、測定器も同じだけ伸びているので補正しすぎになります。')]);
+    const temps = [x.T1, x.T2];
+    notes.push(['info', t('部品の膨張だけを補正しています。測定器（ノギス・マイクロメータ・ゲージ）も部品と同じ温度で、材料の膨張が近いときは、測定器も同じだけ伸びているので補正しすぎになります。')]);
     if (temps.some(T => Math.abs(T - 20) > 50)) notes.push(['warn', t('20℃から50℃より離れた温度です。係数は温度によって変わるので、資料の温度範囲と合っているかを確かめ、結果は目安として見てください。')]);
     if (m && m.group === '樹脂') notes.push(['warn', t('樹脂の係数は、グレード・充填材・成形の向き（流れ方向と直角方向）で大きく変わります。使う材料のグレードの資料の値を入れてください。吸水による寸法変化はこの計算に入りません。')]);
     if (Math.abs(r.dT) > 0 && x.p === 0 && x.t === 0) notes.push(['info', t('係数のばらつきと温度の誤差が0なので、ずれの幅は0になります。温度計の精度や係数の資料の幅を入れると、結果がどれくらいずれうるかが分かります。')]);
     $('notes').innerHTML = notes.map(([k, m]) => `<div class="msg ${k}">${esc(m)}</div>`).join('');
 
-    if (rg.ok) plot(r, x, ch, rg); else { $('plot').innerHTML = `<p class="msg err" style="margin:8px">${esc(t(rg.msg))}</p>`; $('legend').innerHTML = ''; }
+    if (rg.ok) plot(r, x, rg); else { $('plot').innerHTML = `<p class="msg err" style="margin:8px">${esc(t(rg.msg))}</p>`; $('legend').innerHTML = ''; }
 
     const matName = m ? t(m.name) : t('任意の値');
-    copyRows = [[t('項目'), t('値'), t('単位')], [t('計算'), ch ? t('温度による寸法変化') : t('測定値を20℃に換算'), ''], [t('材料'), matName, ''], [t('線膨張係数'), String(x.alpha), '×10^-6/K'],
-      [ch ? t('元の寸法') : t('測定値'), String(x.L), 'mm'], [ch ? t('元の温度') : t('部品の温度'), String(x.T1), t('℃')]];
-    if (ch) copyRows.push([t('変えた後の温度'), String(x.T2), t('℃')]);
+    copyRows = [[t('項目'), t('値'), t('単位')], [t('材料'), matName, ''], [t('線膨張係数'), String(x.alpha), '×10^-6/K'],
+      [t('測った寸法'), String(x.L), 'mm'], [t('部品の温度'), String(x.T1), t('℃')], [t('求めたい温度'), String(x.T2), t('℃')]];
     copyRows.push([t('係数のばらつき'), String(x.p), '±%'], [t('温度の誤差'), String(x.t), t('±℃')]);
     rows.forEach(o => copyRows.push([o.name, o.val.replace('−', '-'), o.unit]));
   }
@@ -154,13 +146,11 @@
     return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p;
   }
 
-  function plot(r, x, ch, rg) {
+  function plot(r, x, rg) {
     const W = 640, H = 300, ml = 62, mr = 18, mt = 18, mb = 40;
     const Tlo = rg.lo, Thi = rg.hi;
-    const base = ch ? x.T1 : 20;
-    const k = ch ? Math.SQRT2 : 1;
-    const f = T => Thermal.band({ L20: r.L20, alpha: x.alpha, p: x.p, t: x.t, k, Tref: base }, T);
-    const yv = T => um(f(T).mid - (ch ? f(x.T1).mid : 0));
+    const f = T => Thermal.band({ L20: r.L20, alpha: x.alpha, p: x.p, t: x.t, k: 1, Tref: x.T1 }, T);
+    const yv = T => um(f(T).mid - f(x.T1).mid);
     const hv = T => um(f(T).half);
     const N = 80;
     const pts = [];
@@ -170,7 +160,7 @@
     const pad = (ymax - ymin) * 0.08; ymin -= pad; ymax += pad;
     const X = T => ml + (T - Tlo) / (Thi - Tlo) * (W - ml - mr);
     const Y = v => mt + (ymax - v) / (ymax - ymin) * (H - mt - mb);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ch ? t('元の温度からの寸法の変化と温度の図') : t('20℃の寸法からの変化と温度の図'))}">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('測った寸法からの変化と温度の図'))}">`;
     const xs = niceStep(Thi - Tlo);
     const x0 = Math.ceil(Tlo / xs);
     for (let i = 0; i <= 50; i++) {
@@ -201,20 +191,14 @@
       s += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--s2)"/>`;
       s += `<text x="${right ? cx + 10 : cx - 10}" y="${cy + (right ? 20 : -12)}" font-size="12" fill="var(--ink)" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
     };
-    if (ch) {
-      vline(x.T1, 'var(--ink2)', '2 3', esc(t('元の温度')));
-      vline(x.T2, 'var(--s2)', '5 4', '');
-      dot(x.T2, esc(t('{0}℃  {1} µm', fmtT(x.T2), sgn(um(r.delta), 2))));
-    } else {
-      vline(20, 'var(--ink2)', '2 3', esc(t('20℃')));
-      vline(x.T1, 'var(--s2)', '5 4', '');
-      dot(x.T1, esc(t('{0}℃  {1} µm', fmtT(x.T1), sgn(um(-r.corr), 2))));
-    }
-    const outside = (ch ? [x.T1, x.T2] : [x.T1]).some(T => T < Tlo || T > Thi);
+    vline(x.T1, 'var(--ink2)', '2 3', esc(t('部品の温度')));
+    vline(x.T2, 'var(--s2)', '5 4', '');
+    dot(x.T2, esc(t('{0}℃  {1} µm', fmtT(x.T2), sgn(um(r.delta), 2))));
+    const outside = [x.T1, x.T2].some(T => T < Tlo || T > Thi);
     s += `<text class="ja" x="${(W + ml) / 2}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--ink2)">${esc(t('温度（℃）'))}</text>`;
-    s += `<text class="ja" x="14" y="${(H - mb) / 2 + mt / 2}" font-size="11" fill="var(--ink2)" transform="rotate(-90 14 ${(H - mb) / 2 + mt / 2})" text-anchor="middle">${esc(ch ? t('元の寸法からの変化（µm）') : t('20℃の寸法からの変化（µm）'))}</text></svg>`;
+    s += `<text class="ja" x="14" y="${(H - mb) / 2 + mt / 2}" font-size="11" fill="var(--ink2)" transform="rotate(-90 14 ${(H - mb) / 2 + mt / 2})" text-anchor="middle">${esc(t('測った寸法からの変化（µm）'))}</text></svg>`;
     $('plot').innerHTML = s + (outside ? `<p class="hint" style="margin:6px 8px">${esc(t('入れた温度が図の範囲の外にあります。範囲を広げると点が出ます。'))}</p>` : '');
-    $('legend').innerHTML = `<span style="--c:var(--accent)">${esc(t('寸法の変化'))}</span><span style="--c:color-mix(in srgb, var(--accent) 30%, transparent)">${esc(t('ずれの幅（最大）'))}</span><span class="dash" style="--c:var(--s2)">${esc(ch ? t('変えた後の温度') : t('部品の温度'))}</span>`;
+    $('legend').innerHTML = `<span style="--c:var(--accent)">${esc(t('寸法の変化'))}</span><span style="--c:color-mix(in srgb, var(--accent) 30%, transparent)">${esc(t('ずれの幅（最大）'))}</span><span class="dash" style="--c:var(--s2)">${esc(t('求めたい温度'))}</span>`;
   }
 
   function save() { store.set(st); }
@@ -234,7 +218,7 @@
     save(); render();
     if (!m) $('alpha').focus();
   });
-  document.querySelectorAll('#mode button').forEach(b => b.addEventListener('click', () => { st.mode = b.dataset.m; save(); render(); }));
+  $('to20').addEventListener('click', () => { st.T2 = '20'; $('T2').value = st.T2; save(); render(); $('T2').focus(); });
   $('example').addEventListener('click', () => { st = example(); save(); fill(); render(); toast(t('例の値を入れました')); });
   $('reset').addEventListener('click', () => { st = blank(); save(); fill(); render(); toast(t('入力を消しました')); });
   $('copy').addEventListener('click', () => {

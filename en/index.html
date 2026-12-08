@@ -97,6 +97,7 @@ header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field label { font-size: .8rem; color: var(--ink2); }
+.field.to20 { justify-content: flex-end; align-items: flex-start; }
 input[type="text"], select { width: 100%; font: 500 .95rem var(--f-num); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
 input.bad { border-color: var(--ng); background: var(--ng-weak); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -104,10 +105,6 @@ input.bad { border-color: var(--ng); background: var(--ng-weak); }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-.seg button { border: 0; background: var(--bg); color: var(--ink2); font: inherit; font-size: .85rem; padding: 6px 12px; cursor: pointer; }
-.seg.full { display: grid; grid-template-columns: 1fr 1fr; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .msg { border-radius: 6px; padding: 8px 10px; font-size: .88rem; }
 .msg.err { background: var(--ng-weak); color: var(--ng); }
 .msg.info { background: var(--accent-weak); color: var(--ink); }
@@ -141,7 +138,6 @@ footer a { color: inherit; }
 .unit { font-size: .75rem; color: var(--muted); }
 select { font-family: var(--f-ui); font-weight: 400; }
 .msg.warn { background: var(--warn-weak); color: var(--warn); }
-.seg.full button { padding: 7px 8px; line-height: 1.35; }
 .mat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 12px; }
 .mat .field:first-child { grid-column: 1 / -1; }
 .src a { color: inherit; }
@@ -159,22 +155,18 @@ select { font-family: var(--f-ui); font-weight: 400; }
 <a class="home" href="https://kotaooka.github.io/qc-workbench/en/">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>Thermal Expansion Calculator</h1><span class="std">JIS B 0680 (ISO 1) / CTE</span>
 <span class="acts"><a class="btn lang" href="../" hreflang="ja" lang="ja">日本語</a><button class="btn theme" type="button" id="themeBtn">Theme: Auto</button></span></div></div></header>
 <main class="wrap">
-<p class="lead">Converts a measured length to its size at 20 °C from the material's coefficient of linear thermal expansion and the temperature. It also computes how much a dimension changes when the temperature changes.</p>
+<p class="lead">Enter a measured length and the part temperature to get the size at the temperature you want. Leave the target temperature at the 20 °C reference temperature to convert the measured value to 20 °C.</p>
 
 <section class="box" aria-label="Main results">
   <div class="verdict" id="kpis">
     <div class="kpi main" aria-live="polite"><span id="k1l">Size at 20 °C</span><b id="k1">—</b><small>mm</small></div>
-    <div class="kpi"><span id="k2l">Correction</span><b id="k2">—</b><small>µm</small></div>
+    <div class="kpi"><span>Change</span><b id="k2">—</b><small>µm</small></div>
     <div class="kpi"><span>Error range (worst case / RSS)</span><b id="k3">—</b><small>µm</small></div>
   </div>
 </section>
 
 <div class="panel">
 <div class="col">
-  <section class="box">
-    <h2>Calculation</h2>
-    <div class="seg full" role="group" aria-label="Calculation" id="mode"><button type="button" data-m="to20">Convert to 20 °C</button><button type="button" data-m="change">Change with temperature</button></div>
-  </section>
   <section class="box">
     <h2>Material</h2>
     <div class="fields mat">
@@ -186,9 +178,10 @@ select { font-family: var(--f-ui); font-weight: 400; }
   <section class="box">
     <h2>Dimension and temperature</h2>
     <div class="fields">
-      <div class="field"><label for="L" id="L-l">Measured value <span class="unit">mm</span></label><input id="L" aria-describedby="L-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
-      <div class="field"><label for="T1" id="T1-l">Part temperature <span class="unit">°C</span></label><input id="T1" aria-describedby="T1-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
-      <div class="field" id="T2-f"><label for="T2">New temperature <span class="unit">°C</span></label><input id="T2" aria-describedby="T2-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
+      <div class="field"><label for="L">Measured length <span class="unit">mm</span></label><input id="L" aria-describedby="L-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
+      <div class="field"><label for="T1">Part temperature <span class="unit">°C</span></label><input id="T1" aria-describedby="T1-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
+      <div class="field"><label for="T2">Target temperature <span class="unit">°C</span></label><input id="T2" aria-describedby="T2-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
+      <div class="field to20"><button class="btn" type="button" id="to20" hidden>Set to 20 °C</button></div>
     </div>
   </section>
   <section class="box">

@@ -6,26 +6,14 @@
   const REF = 20;
   const PER = 1e-6;
 
-  function spread(delta, L20, a, p, t, k) {
-    const ea = Math.abs(delta) * p / 100;
-    const et = L20 * a * t * k;
-    return { ea, et, worst: ea + et, rss: Math.hypot(ea, et) };
-  }
-
-  function toTwenty({ L, alpha, T, p, t }) {
-    const a = alpha * PER;
-    const e = a * (T - REF);
-    const corr = -L * e / (1 + e) + 0;
-    const L20 = L / (1 + e);
-    return Object.assign({ L20, corr, perK: L20 * a, dT: T - REF }, spread(corr, L20, a, p, t, 1));
-  }
-
-  function change({ L, alpha, T1, T2, p, t }) {
+  function convert({ L, alpha, T1, T2, p, t }) {
     const a = alpha * PER;
     const L20 = L / (1 + a * (T1 - REF));
     const delta = L20 * a * (T2 - T1) + 0;
-    const L2 = L20 * (1 + a * (T2 - REF));
-    return Object.assign({ L20, L2, delta, perK: L20 * a, dT: T2 - T1 }, spread(delta, L20, a, p, t, Math.SQRT2));
+    const L2 = T2 === REF ? L20 : L20 * (1 + a * (T2 - REF));
+    const ea = Math.abs(delta) * p / 100;
+    const et = L20 * a * t;
+    return { L20, L2, delta, perK: L20 * a, dT: T2 - T1, ea, et, worst: ea + et, rss: Math.hypot(ea, et) };
   }
 
   function band({ L20, alpha, p, t, k, Tref }, T) {
@@ -63,7 +51,7 @@
     temp: v => v > -273.15 && v < TMAX,
   };
 
-  function validate(raw, mode) {
+  function validate(raw) {
     const errors = {};
     const values = {};
     function read(key, rule) {
@@ -79,7 +67,7 @@
     read('L', 'len');
     read('alpha', 'alpha');
     read('T1', 'temp');
-    if (mode === 'change') read('T2', 'temp');
+    read('T2', 'temp');
     read('p', 'nonneg');
     read('t', 'nonneg');
     return { ok: Object.keys(errors).length === 0, errors, values };
@@ -94,5 +82,5 @@
     return { ok: true, lo: a, hi: b };
   }
 
-  return { REF, toTwenty, change, band, parseNum, validate, validateRange };
+  return { REF, convert, band, parseNum, validate, validateRange };
 });

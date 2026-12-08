@@ -96,6 +96,7 @@ header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field label { font-size: .8rem; color: var(--ink2); }
+.field.to20 { justify-content: flex-end; align-items: flex-start; }
 input[type="text"], select { width: 100%; font: 500 .95rem var(--f-num); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
 input.bad { border-color: var(--ng); background: var(--ng-weak); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -103,10 +104,6 @@ input.bad { border-color: var(--ng); background: var(--ng-weak); }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-.seg button { border: 0; background: var(--bg); color: var(--ink2); font: inherit; font-size: .85rem; padding: 6px 12px; cursor: pointer; }
-.seg.full { display: grid; grid-template-columns: 1fr 1fr; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .msg { border-radius: 6px; padding: 8px 10px; font-size: .88rem; }
 .msg.err { background: var(--ng-weak); color: var(--ng); }
 .msg.info { background: var(--accent-weak); color: var(--ink); }
@@ -140,7 +137,6 @@ footer a { color: inherit; }
 .unit { font-size: .75rem; color: var(--muted); }
 select { font-family: var(--f-ui); font-weight: 400; }
 .msg.warn { background: var(--warn-weak); color: var(--warn); }
-.seg.full button { padding: 7px 8px; line-height: 1.35; }
 .mat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 12px; }
 .mat .field:first-child { grid-column: 1 / -1; }
 .src a { color: inherit; }
@@ -158,22 +154,18 @@ select { font-family: var(--f-ui); font-weight: 400; }
 <a class="home" href="https://kotaooka.github.io/qc-workbench/">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>熱膨張計算機</h1><span class="std">JIS B 0680 / 線膨張係数</span>
 <span class="acts"><a class="btn lang" href="en/" hreflang="en" lang="en">English</a><button class="btn theme" type="button" id="themeBtn">表示：自動</button></span></div></div></header>
 <main class="wrap">
-<p class="lead">材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算します。温度が変わったときに寸法がいくつ変わるかも求めます。</p>
+<p class="lead">測った寸法と部品の温度から、求めたい温度のときの寸法を出します。求めたい温度を寸法の基準の20℃のままにすると、測定値を20℃に換算した値になります。</p>
 
 <section class="box" aria-label="主な結果">
   <div class="verdict" id="kpis">
-    <div class="kpi main" aria-live="polite"><span id="k1l">20℃に換算した寸法</span><b id="k1">—</b><small>mm</small></div>
-    <div class="kpi"><span id="k2l">補正量</span><b id="k2">—</b><small>µm</small></div>
+    <div class="kpi main" aria-live="polite"><span id="k1l">20℃のときの寸法</span><b id="k1">—</b><small>mm</small></div>
+    <div class="kpi"><span>変化量</span><b id="k2">—</b><small>µm</small></div>
     <div class="kpi"><span>ずれの幅（最大 / 二乗和）</span><b id="k3">—</b><small>µm</small></div>
   </div>
 </section>
 
 <div class="panel">
 <div class="col">
-  <section class="box">
-    <h2>計算すること</h2>
-    <div class="seg full" role="group" aria-label="計算すること" id="mode"><button type="button" data-m="to20">測定値を20℃に換算</button><button type="button" data-m="change">温度による寸法変化</button></div>
-  </section>
   <section class="box">
     <h2>材料</h2>
     <div class="fields mat">
@@ -185,9 +177,10 @@ select { font-family: var(--f-ui); font-weight: 400; }
   <section class="box">
     <h2>寸法と温度</h2>
     <div class="fields">
-      <div class="field"><label for="L" id="L-l">測定値 <span class="unit">mm</span></label><input id="L" aria-describedby="L-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
-      <div class="field"><label for="T1" id="T1-l">部品の温度 <span class="unit">℃</span></label><input id="T1" aria-describedby="T1-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
-      <div class="field" id="T2-f"><label for="T2">変えた後の温度 <span class="unit">℃</span></label><input id="T2" aria-describedby="T2-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
+      <div class="field"><label for="L">測った寸法 <span class="unit">mm</span></label><input id="L" aria-describedby="L-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="L-why"></span></div>
+      <div class="field"><label for="T1">部品の温度 <span class="unit">℃</span></label><input id="T1" aria-describedby="T1-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T1-why"></span></div>
+      <div class="field"><label for="T2">求めたい温度 <span class="unit">℃</span></label><input id="T2" aria-describedby="T2-why" type="text" inputmode="decimal" autocomplete="off"><span class="why" id="T2-why"></span></div>
+      <div class="field to20"><button class="btn" type="button" id="to20" hidden>20℃にする</button></div>
     </div>
   </section>
   <section class="box">

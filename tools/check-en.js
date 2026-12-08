@@ -21,13 +21,20 @@ function serve() {
 }
 
 const CASES = [
+  { mat: 'a5052', alpha: '23.8', L: '150.012', T1: '26.5', T2: '20', p: '5', t: '0.5', lo: '-20', hi: '80' },
+  { mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '85', p: '3', t: '1', lo: '-20', hi: '120' },
+  { mat: 'pom', alpha: '100', L: '50', T1: '23', T2: '-10', p: '10', t: '0', lo: '-20', hi: '80' },
+  { mat: 'custom', alpha: '11.5', L: '10', T1: '20', T2: '20', p: '0', t: '0', lo: '-20', hi: '80' },
+  { mat: 'custom', alpha: '', L: '1,5', T1: '-300', T2: '', p: '-1', t: 'x', lo: '80', hi: '-20' },
+  { mat: 'custom', alpha: '2000', L: '1e7', T1: '20000', T2: '', p: '0', t: '0', lo: '-20', hi: '20000' },
+  { mat: 'quartz', alpha: '0.55', L: '100', T1: '200', T2: '60', p: '0', t: '0', lo: '300', hi: '400' },
   { mode: 'to20', mat: 'a5052', alpha: '23.8', L: '150.012', T1: '26.5', T2: '60', p: '5', t: '0.5', lo: '-20', hi: '80' },
   { mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '85', p: '3', t: '1', lo: '-20', hi: '120' },
-  { mode: 'change', mat: 'pom', alpha: '100', L: '50', T1: '23', T2: '-10', p: '10', t: '0', lo: '-20', hi: '80' },
-  { mode: 'to20', mat: 'custom', alpha: '11.5', L: '10', T1: '20', T2: '20', p: '0', t: '0', lo: '-20', hi: '80' },
-  { mode: 'to20', mat: 'custom', alpha: '', L: '1,5', T1: '-300', T2: '', p: '-1', t: 'x', lo: '80', hi: '-20' },
-  { mode: 'change', mat: 'custom', alpha: '2000', L: '1e7', T1: '20000', T2: '', p: '0', t: '0', lo: '-20', hi: '20000' },
-  { mode: 'to20', mat: 'quartz', alpha: '0.55', L: '100', T1: '200', T2: '60', p: '0', t: '0', lo: '300', hi: '400' },
+];
+const MIGRATE = [
+  [{ mode: 'to20', mat: 'a5052', alpha: '23.8', L: '150.012', T1: '26.5', T2: '60', p: '5', t: '0.5', lo: '-20', hi: '80' }, '20'],
+  [{ mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '85', p: '3', t: '1', lo: '-20', hi: '120' }, '85'],
+  [{ mode: 'change', mat: 'sus304', alpha: '17.3', L: '200', T1: '20', T2: '', p: '3', t: '1', lo: '-20', hi: '120' }, ''],
 ];
 
 async function state(page) {
@@ -78,17 +85,34 @@ async function leftovers(page) {
     if (left.length) problems.push(`英語版に日本語が残る ${JSON.stringify(st)}: ${left.join(' | ')}`);
     await ja.close(); await en.close();
   }
+  for (const [st, want] of MIGRATE) {
+    const ja = await open('', st);
+    const got = await ja.evaluate(k => [document.getElementById('T2').value, JSON.parse(localStorage.getItem(k) || '{}')], KEY);
+    await ja.fill('#L', st.L);
+    const saved = await ja.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
+    if (got[0] !== want) problems.push(`前の版の入力（${st.mode}）で求めたい温度が ${want} にならない: ${got[0]}`);
+    if ('mode' in saved) problems.push(`前の版の mode が保存に残る: ${JSON.stringify(saved)}`);
+    await ja.close();
+  }
+  const ja = await open('', CASES[1]);
+  const btn = async () => ja.evaluate(() => !document.getElementById('to20').hidden);
+  if (!(await btn())) problems.push('求めたい温度が 85℃ なのに「20℃にする」が出ない');
+  await ja.click('#to20');
+  const after = await ja.evaluate(() => [document.getElementById('T2').value, document.getElementById('k1l').textContent]);
+  if (after[0] !== '20' || !after[1].startsWith('20℃')) problems.push(`「20℃にする」の後が違う: ${after}`);
+  if (await btn()) problems.push('求めたい温度が 20℃ なのに「20℃にする」が出たまま');
+  await ja.close();
   const en = await open('en/', CASES[0]);
   const ids = await en.evaluate(() => [...document.querySelectorAll('#mat option')].map(o => o.value));
   for (const id of ids) {
     await en.selectOption('#mat', id);
-    for (const m of ['to20', 'change']) {
-      await en.click(`#mode button[data-m="${m}"]`);
+    for (const T2 of ['20', '60']) {
+      await en.fill('#T2', T2);
       const left = await leftovers(en);
-      if (left.length) problems.push(`英語版に日本語が残る（材料 ${id}・${m}）: ${left.join(' | ')}`);
+      if (left.length) problems.push(`英語版に日本語が残る（材料 ${id}・求めたい温度 ${T2}）: ${left.join(' | ')}`);
     }
   }
-  for (const b of ['#example', '#reset', '#themeBtn', '#themeBtn', '#themeBtn']) {
+  for (const b of ['#to20', '#example', '#reset', '#themeBtn', '#themeBtn', '#themeBtn']) {
     await en.click(b);
     const left = await leftovers(en);
     if (left.length) problems.push(`英語版に日本語が残る（${b} の後）: ${left.join(' | ')}`);
@@ -98,7 +122,7 @@ async function leftovers(page) {
   await browser.close();
   srv.close();
   errors.forEach(e => problems.push('コンソールのエラー ' + e));
-  console.log(`日英の数値の比較 ${compared} 組、材料 ${ids.length} 件 × 2 モードの表示を確認`);
+  console.log(`日英の数値の比較 ${compared} 組、前の版の入力の読み込み ${MIGRATE.length} 件、材料 ${ids.length} 件 × 求めたい温度 2 つの表示を確認`);
   if (problems.length) { problems.forEach(p => console.log('✕ ' + p)); process.exit(1); }
   console.log('問題なし');
 })();

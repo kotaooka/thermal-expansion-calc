@@ -1,4 +1,4 @@
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 const APP_CACHE = `thermal-expansion-calc-${VERSION}`;
 const FONT_CACHE = 'thermal-expansion-calc-fonts';
 
