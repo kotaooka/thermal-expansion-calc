@@ -1,6 +1,6 @@
 {
   "name": "Thermal Expansion Calculator",
-  "short_name": "Thermal Expansion Calculator",
+  "short_name": "Thermal",
   "description": "Converts a measured length to its size at 20 °C from the CTE and temperature, and computes dimension change with temperature",
   "lang": "en",
   "id": "./",
