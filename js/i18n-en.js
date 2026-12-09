@@ -17,6 +17,7 @@ window.I18N_EN = {
   "20〜300℃": "20 to 300 °C",
   "20〜320℃": "20 to 320 °C",
   "23〜55℃": "23 to 55 °C",
+  "26.5℃  +23.20 µm": "26.5 °C  +23.20 µm",
   "293〜573 Kの平均": "mean over 293 to 573 K",
   "2つのずれの和": "Sum of the two errors",
   "40〜400℃": "40 to 400 °C",
@@ -41,6 +42,7 @@ window.I18N_EN = {
   "JIS C1100は資料の「相当する規格」の欄（JIS C110）による": "JIS C1100 per the comparable standards field of the datasheet (JIS C110)",
   "JIS C5191は資料の「相当する規格」の欄による": "JIS C5191 per the comparable standards field of the datasheet",
   "JIS K7197。6×10⁻⁵/℃を換算": "JIS K7197; converted from 6×10⁻⁵/°C",
+  "L₂₀ × α × 0.5℃": "L₂₀ × α × 0.5 °C",
   "L₂₀ × α × {0}℃": "L₂₀ × α × {0} °C",
   "L₂₀ × α × {0}℃ × √2（2つの温度）": "L₂₀ × α × {0} °C × √2 (two temperatures)",
   "Mitutoyo カタログ E章 Gage Blocks「Material of CERA block」の表": "Mitutoyo catalog, section E Gage Blocks, table \"Material of CERA block\"",
@@ -69,6 +71,7 @@ window.I18N_EN = {
   "{0}。{1}": "{0}; {1}",
   "{0}（{1}）": "{0} ({1})",
   "|変化量| × {0}%": "|change| × {0} %",
+  "|補正量| × 5%": "|correction| × 5 %",
   "|補正量| × {0}%": "|correction| × {0} %",
   "±℃": "±°C",
   "µm/℃": "µm/°C",
@@ -192,5 +195,6 @@ window.I18N_EN = {
   "鋼製ゲージブロック": "Steel gauge block",
   "開発を応援する（Buy Me a Coffee）": "Support development (Buy Me a Coffee)",
   "項目": "Item",
-  "（{0}）": " ({0})"
+  "（{0}）": " ({0})",
+  "（温度範囲の記載なし。資料の注記ではアルミニウムハンドブックまたは軽金属学会資料からの引用）": " (temperature range not stated; the source notes it is quoted from the Aluminum Handbook or the Japan Institute of Light Metals)"
 };

@@ -192,5 +192,9 @@
   "弊社法（メーカーの社内の方法）。2×10⁻⁵/℃を換算": "manufacturer in-house method; converted from 2×10⁻⁵/°C",
   "弊社法（メーカーの社内の方法）。11×10⁻⁵/℃を換算": "manufacturer in-house method; converted from 11×10⁻⁵/°C",
   "弊社法（メーカーの社内の方法）。1×10⁻⁵/℃を換算": "manufacturer in-house method; converted from 1×10⁻⁵/°C",
-  "弊社法（メーカーの社内の方法）。5×10⁻⁵/℃を換算": "manufacturer in-house method; converted from 5×10⁻⁵/°C"
+  "弊社法（メーカーの社内の方法）。5×10⁻⁵/℃を換算": "manufacturer in-house method; converted from 5×10⁻⁵/°C",
+  "（温度範囲の記載なし。資料の注記ではアルミニウムハンドブックまたは軽金属学会資料からの引用）": " (temperature range not stated; the source notes it is quoted from the Aluminum Handbook or the Japan Institute of Light Metals)",
+  "26.5℃  +23.20 µm": "26.5 °C  +23.20 µm",
+  "|補正量| × 5%": "|correction| × 5 %",
+  "L₂₀ × α × 0.5℃": "L₂₀ × α × 0.5 °C"
 }
