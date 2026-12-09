@@ -143,6 +143,7 @@ window.I18N_EN = {
   "旭化成 Leona Series Data Sheet": "Asahi Kasei, Leona Series Data Sheet",
   "旭化成「テナック（ホモポリマー）物性表-1」": "Asahi Kasei, \"Tenac (homopolymer) property table 1\"",
   "材料": "Material",
+  "材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算し、温度による寸法変化を求める": "Converts a measured length to its size at 20 °C from the CTE and temperature, and computes dimension change with temperature",
   "材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算します。温度が変わったときに寸法がいくつ変わるかも求めます。": "Converts a measured length to its size at 20 °C from the material's coefficient of linear thermal expansion and the temperature. It also computes how much a dimension changes when the temperature changes.",
   "材料の線膨張係数と温度から、測定値を20℃のときの寸法に換算する。温度による寸法変化と、係数のばらつき・温度の誤差によるずれの幅も出す。": "Converts a measured length to its size at 20 °C from the material's coefficient of thermal expansion, and computes the dimension change with temperature and the error range from coefficient uncertainty and temperature error.",
   "材料の線膨張係数と温度から、測定値を寸法の基準の温度20℃（JIS B 0680）のときの寸法に換算する。温度が変わったときの寸法変化、係数のばらつきと温度の誤差によるずれの幅、使う温度範囲での寸法の変化の図も出す。ステンレス・アルミニウム合金・銅などの線膨張係数を出典つきで選べる。": "Converts a length measured at any temperature to its size at the standard reference temperature of 20 °C (JIS B 0680, ISO 1) from the material's coefficient of linear thermal expansion. Also computes the dimension change between two temperatures, the error range from coefficient uncertainty and temperature error, and plots the change over a temperature range. Pick stainless steel, aluminum alloys, copper and other materials with sourced coefficients.",
