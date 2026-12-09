@@ -1,4 +1,4 @@
-const VERSION = 'v1.2.1';
+const VERSION = 'v1.2.2';
 const APP_CACHE = `thermal-expansion-calc-${VERSION}`;
 const FONT_CACHE = 'thermal-expansion-calc-fonts';
 
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/thermal.js',
   './js/app.js',
   './manifest.webmanifest',
+  './en/manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

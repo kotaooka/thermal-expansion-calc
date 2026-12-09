@@ -15,6 +15,7 @@ js/thermal.js          計算（20℃換算、寸法変化、ずれの幅、図�
 js/app.js              画面処理（入力、主な結果、計算の内訳、図、注意、コピー、テーマ、入力の保存、Service Worker の登録）
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
+en/manifest.webmanifest 英語版をアプリとして追加するための設定。tools/make-en.js が manifest.webmanifest と i18n/en.json から作る（手で直さない）
 og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英語は --en）
 README.en.md           英語の README
 icons/                 アプリアイコン（tools/make_icons.py で作る）
