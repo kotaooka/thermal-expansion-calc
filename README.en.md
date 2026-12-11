@@ -91,7 +91,7 @@ Values come from manufacturers' catalogs, industry associations and similar sour
 | C2600 (brass) | 19.9 | mean over 293 to 573 K | [Mitsubishi Materials](https://www.mitsubishi-copper.com/en/products/materials/brass/) |
 | Phosphor bronze CuSn6 (equivalent to C5191) | 18.5 | 20 to 300 °C | [Aurubis](https://www.aurubis.com/dam/jcr:6eaf4a8d-ba49-4d2b-ae4f-72c36374a8fa/PNA%20282_CuSn6_C51900-EN.pdf) |
 | Titanium (grade not stated) | 8.4 | not stated | [Daido Steel](https://www.daido.co.jp/en/products/titanium/properties/index.html) |
-| Alumina 99% (Kyocera AO479O) | 7.2 | 40 to 400 °C | [Kyocera](https://global.kyocera.com/prdct/fc/list/tokusei/bouchou/) |
+| Alumina 99 % (Kyocera AO479O) | 7.2 | 40 to 400 °C | [Kyocera](https://global.kyocera.com/prdct/fc/list/tokusei/bouchou/) |
 | Fused quartz | 0.55 | 20 to 320 °C | [Momentive Technologies](https://www.momentivetech.com/quartz-properties-2024) |
 | POM (Tenac 4010) | 100 | not stated | [Asahi Kasei](https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/10/tenac_pamphlet.pdf) |
 | PA66 (Leona 1300S, as molded) | 80 | not stated | [Asahi Kasei](https://www.asahi-kasei-plastics.com/wp-content/uploads/2021/08/LEONA_%E7%89%A9%E6%80%A7%E8%A1%A8.pdf) |
@@ -123,10 +123,10 @@ Carbon steel (S45C, SS400), gray cast iron, A2017, A7075, ADC12, C3604, Invar, g
 
 ## Verification
 
-`node tests/test.js` checks the following (168 tests pass).
+`node tests/test.js` checks the following (169 tests pass).
 
 - **Comparison with an independent implementation**: a separate implementation of the formulas with Python's `decimal` (50 digits) (`tests/make_expected.py`) is compared with every value of 30 cases (conversion to the target temperature, conversion to 20 °C with the target temperature set to 20 °C, and the sizes at the minimum and maximum temperatures and their difference), varying the coefficient, dimension, temperature and error conditions. The largest relative difference is 9.4×10⁻¹⁵
-- **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83% and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)
+- **Published example**: Example 1 of T. Doiron, "Uncertainties Related to Thermal Expansion in Dimensional Metrology" (NCSLI 2006, NIST) (a 100 mm steel ring gauge, α = 12×10⁻⁶/°C, a ±1 °C rectangular temperature distribution, a mean offset of 0.5 °C from 20 °C) matches the standard uncertainty from the test gauge temperature, 0.69 µm, and from the coefficient, 0.035 µm (entering a coefficient uncertainty of 0.7/12 = 5.83 % and a temperature error of 1/√3 °C in this tool). This checks the sensitivity to temperature and coefficient; this tool's "worst case" and "RSS" are different from the paper's combined standard uncertainty (1.10 µm)
 - **Properties**: the change is 0 when the part temperature and the target temperature are equal, converting and converting back returns the original value, the error from temperature error does not depend on the target temperature, and the chart line and band match the computed change and error range
 - **Invalid input**: empty, text, commas, dimensions and coefficients of 0 or less, dimensions of 1,000,000 mm or more, coefficients of 1000×10⁻⁶/K or more, temperatures of −273.15 °C or less or 10,000 °C or more, numbers too large, negative uncertainty, and invalid chart ranges show the reason at the field and do not calculate
 - **Material list**: every material has a coefficient, source title, URL and temperature range, and ids do not repeat. The coefficients were checked one by one against the sources, copied into the tests, and compared with the list

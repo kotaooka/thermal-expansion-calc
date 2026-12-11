@@ -13,6 +13,7 @@ const ASSETS = [
   './js/thermal.js',
   './js/app.js',
   './manifest.webmanifest',
+  './en/manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
