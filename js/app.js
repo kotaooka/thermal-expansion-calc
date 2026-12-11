@@ -146,7 +146,7 @@
     if (Math.abs(r.dT) > 0 && x.p === 0 && x.t === 0) notes.push(['info', t('係数のばらつきと温度の誤差が0なので、ずれの幅は0になります。温度計の精度や係数の資料の幅を入れると、結果がどれくらいずれうるかが分かります。')]);
     $('notes').innerHTML = notes.map(([k, m]) => `<div class="msg ${k}">${esc(m)}</div>`).join('');
 
-    if (rg.ok) plot(r, x, rg); else { $('plot').innerHTML = `<p class="msg err" style="margin:8px">${esc(t(rg.msg))}</p>`; $('legend').innerHTML = ''; }
+    if (rg.ok) plot(r, x, rg); else { $('plot').innerHTML = `<p class="msg err" style="margin:8px">${esc(t('最小温度と最大温度を直すと、図を出します。'))}</p>`; $('legend').innerHTML = ''; }
 
     const matName = m ? t(m.name) : t('任意の値');
     copyRows = [[t('項目'), t('値'), t('単位')], [t('材料'), matName, ''], [t('線膨張係数'), String(x.alpha), '×10^-6/K'],
@@ -214,7 +214,7 @@
     const outside = [x.T1, x.T2].some(T => T < Tlo || T > Thi);
     s += `<text class="ja" x="${(W + ml) / 2}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--ink2)">${esc(t('温度（℃）'))}</text>`;
     s += `<text class="ja" x="14" y="${(H - mb) / 2 + mt / 2}" font-size="11" fill="var(--ink2)" transform="rotate(-90 14 ${(H - mb) / 2 + mt / 2})" text-anchor="middle">${esc(t('測った寸法からの変化（µm）'))}</text></svg>`;
-    $('plot').innerHTML = s + (outside ? `<p class="hint" style="margin:6px 8px">${esc(t('入れた温度が図の範囲の外にあります。範囲を広げると点が出ます。'))}</p>` : '');
+    $('plot').innerHTML = s + (outside ? `<p class="hint" style="margin:6px 8px">${esc(t('入れた温度が図の範囲の外にあります。最小温度と最大温度の間を広げると点が出ます。'))}</p>` : '');
     $('legend').innerHTML = `<span style="--c:var(--accent)">${esc(t('寸法の変化'))}</span><span style="--c:color-mix(in srgb, var(--accent) 30%, transparent)">${esc(t('ずれの幅（最大）'))}</span><span class="dash" style="--c:var(--s2)">${esc(t('求めたい温度'))}</span>`;
   }
 

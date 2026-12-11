@@ -116,6 +116,12 @@ async function leftovers(page) {
   await ja.fill('#lo', '90');
   const badRange = await ja.evaluate(() => ['k1', 'k4', 'k5', 'k6', 'range-why'].map(id => document.getElementById(id).textContent));
   if (badRange[0] === '—' || badRange[1] !== '—' || badRange[3] !== '—' || !badRange[4]) problems.push(`最小温度 ≥ 最大温度のときの表示が違う: ${badRange}`);
+  const plotMsg = await ja.evaluate(() => document.getElementById('plot').textContent);
+  if (badRange[4] && plotMsg.includes(badRange[4])) problems.push('最小・最大温度の誤りが、欄の下と図の中に二重に出る');
+  await ja.fill('#lo', '-20');
+  await ja.fill('#L', '');
+  const badMain = await ja.evaluate(() => ['k1', 'k4l', 'k4', 'k5l', 'k5', 'k6', 'range-why'].map(id => document.getElementById(id).textContent));
+  if (badMain[0] !== '—' || badMain[1] !== '−20℃のときの寸法' || badMain[2] !== '—' || badMain[3] !== '60℃のときの寸法' || badMain[4] !== '—' || badMain[5] !== '—' || badMain[6] !== '') problems.push(`測った寸法が空で最小・最大温度が正しいときの表示が違う: ${badMain}`);
   await ja.close();
   const en = await open('en/', CASES[0]);
   const ids = await en.evaluate(() => [...document.querySelectorAll('#mat option')].map(o => o.value));

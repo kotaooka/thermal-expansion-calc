@@ -80,6 +80,7 @@
   }
 
   function validateRange(lo, hi) {
+    if (/[,，]/.test(String(lo ?? '') + String(hi ?? ''))) return { ok: false, msg: MSG.comma };
     const a = parseNum(lo), b = parseNum(hi);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return { ok: false, msg: '最小温度と最大温度に数値を入れてください。' };
     if (a <= -273.15 || b >= TMAX) return { ok: false, msg: '最小温度と最大温度は-273.15℃より高く10000℃より低くしてください。' };
